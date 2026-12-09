@@ -1,5 +1,7 @@
 # Phantom
 
+[![ci](https://github.com/sankalp2515/phantom/actions/workflows/ci.yml/badge.svg)](https://github.com/sankalp2515/phantom/actions/workflows/ci.yml) ![Relate 1.6.0](https://img.shields.io/badge/Relate-1.6.0-0a7) ![no API key](https://img.shields.io/badge/API%20key-not%20needed-555)
+
 **Is that dip really from your star?** Before you announce a Kepler planet candidate, Phantom checks whether the dip is light from a different star reaching yours through the sky, the telescope's optics, or the detector itself, and shows you the route.
 
 Phantom is built on **Relate by Neo4j 1.6.0**. One committed `.rl` file holds a graph of the Kepler detector and the sky. The same Cypher runs in the CLI (embedded Python), in a read-only MCP server for AI agents, and in your browser (Relate WASM).
@@ -121,7 +123,7 @@ Reproduce everything: `python -m phantom eval` (about 10 minutes) and `python -m
 
 ## Setup
 
-Requires Python 3.10+. Install dependencies once. The CLI, browser graph, and MCP server use bundled data and require no API key. Run these commands from the repository root:
+Requires Python 3.10+. Clone with `git clone https://github.com/sankalp2515/phantom && cd phantom`. Install dependencies once. The CLI, browser graph, and MCP server use bundled data and require no API key. Run these commands from the repository root:
 
 ```bash
 python -m venv .venv
