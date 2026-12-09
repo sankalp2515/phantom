@@ -1,0 +1,22 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install -e ".[mcp,test]"
+      - run: npm ci
+        working-directory: web
+      - name: Tests, including browser (Relate WASM) = CLI parity
+        run: pytest -q
+      - name: README commands
+        run: |
+          phantom vet --signal KOI-3132.01
+          phantom vet --signal 002711606-01
+          phantom family --kic 7198959
+          phantom vet --kic 5689121 --period 13.8 --ra 285.90786 --dec 40.94198 --kepmag 16.332

@@ -1,0 +1,35 @@
+{
+ "groups": {
+  "CONFIRMED": {
+   "n": 2741,
+   "flagged": 0,
+   "pct": 0.0
+  },
+  "CANDIDATE": {
+   "n": 1764,
+   "flagged": 1,
+   "pct": 0.1
+  },
+  "FALSE POSITIVE": {
+   "n": 4321,
+   "flagged": 983,
+   "pct": 22.7
+  },
+  "FP centroid offset": {
+   "n": 1693,
+   "flagged": 759,
+   "pct": 44.8
+  },
+  "FP centroid offset, no ephemeris flag": {
+   "n": 905,
+   "flagged": 16,
+   "pct": 1.8
+  },
+  "FP ephemeris match": {
+   "n": 1025,
+   "flagged": 953,
+   "pct": 93.0
+  }
+ },
+ "confirmed_flagged": []
+}

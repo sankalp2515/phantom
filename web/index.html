@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phantom: is that dip really from your star?</title>
+<meta name="description" content="Before you announce a Kepler planet candidate, check whether the dip is light from another star reaching yours through the sky, the optics or the detector. Runs on Relate by Neo4j, in your browser.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <span class="name">Phantom</span>
+    <span class="sub">Kepler contamination check</span>
+  </div>
+  <div class="status" id="status" role="status">Starting Relate…</div>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>Is that dip really from your star?</h1>
+    <p>Kepler watched about 200,000 stars through one shared detector. Light from a bright star can reach a faint one across
+      the sky, through a reflection, or along a CCD column, and the faint star then shows a planet-like dip that is not its own.
+      Phantom checks a candidate against the 19,803 Kepler stars with a catalogued signal that could reach it, and shows the route.</p>
+  </section>
+
+  <section class="workbench">
+    <form class="ask" id="ask" autocomplete="off">
+      <h2>Check a signal</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" class="tab on" data-mode="new" aria-selected="true">New candidate</button>
+        <button type="button" role="tab" class="tab" data-mode="known" aria-selected="false">Catalogued signal</button>
+        <button type="button" role="tab" class="tab" data-mode="family" aria-selected="false">Source star</button>
+      </div>
+      <div class="mode" data-mode="new">
+        <label>KIC <input name="kic" inputmode="numeric" placeholder="9541295"></label>
+        <label>Period <span class="unit">days</span><input name="period" inputmode="decimal" placeholder="0.53665"></label>
+        <label>Epoch <span class="unit">BKJD</span><input name="epoch" inputmode="decimal" placeholder="131.711"></label>
+        <label>Depth <span class="unit">ppm</span><input name="depth" inputmode="decimal" placeholder="42"></label>
+        <details class="more"><summary>Not a Kepler target?</summary>
+          <label>RA <span class="unit">deg</span><input name="ra" inputmode="decimal"></label>
+          <label>Dec <span class="unit">deg</span><input name="dec" inputmode="decimal"></label>
+          <label>Kp <span class="unit">mag</span><input name="kepmag" inputmode="decimal"></label>
+        </details>
+      </div>
+      <div class="mode" data-mode="known" hidden>
+        <label>Signal id <input name="signal" placeholder="KOI-3132.01 or 009541295-01"></label>
+      </div>
+      <div class="mode" data-mode="family" hidden>
+        <label>Source KIC <input name="source" inputmode="numeric" placeholder="7198959"></label>
+      </div>
+      <button class="go" type="submit" disabled>Check</button>
+      <div class="examples">
+        <p>Try one</p>
+        <button type="button" data-ex="koi3132"><b>KOI-3132.01</b> Still listed as a planet candidate</button>
+        <button type="button" data-ex="column"><b>A dip from 1,990″ away</b> Carried along a detector column</button>
+        <button type="button" data-ex="rrlyr"><b>RR Lyrae</b> One bright star, hundreds of echoes</button>
+        <button type="button" data-ex="astra"><b>An Astra candidate</b> Never a Kepler target</button>
+        <button type="button" data-ex="kepler10"><b>Kepler-10 b</b> A confirmed planet</button>
+      </div>
+    </form>
+
+    <div class="field">
+      <canvas id="sky" aria-label="The Kepler field: every star with a catalogued signal"></canvas>
+      <div class="legend" id="legend"></div>
+      <div class="loading" id="loading">
+        <p class="what" id="loadWhat">Building the Kepler detector graph in your browser</p>
+        <div class="bar"><span id="loadBar"></span></div>
+        <p class="step" id="loadStep"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="answer" id="answer" hidden>
+    <div class="verdict" id="verdict"></div>
+    <div class="grid">
+      <div class="route" id="route"></div>
+      <div class="suspects" id="suspects"></div>
+    </div>
+    <details class="cypher" id="cypherBox">
+      <summary>The Cypher behind this answer <span id="qms"></span></summary>
+      <pre id="cypher"></pre>
+      <button type="button" id="profileBtn">PROFILE this query</button>
+      <pre id="profile" hidden></pre>
+    </details>
+  </section>
+
+  <section class="proof">
+    <h2>How well it works</h2>
+    <p>Kepler's 2018 catalogue (DR25) traced 1,859 contaminated signals to the star they really came from.
+      Phantom is never shown those answers; it has to find each source by walking the graph.</p>
+    <div class="nums" id="nums"></div>
+    <p class="fine" id="fine"></p>
+  </section>
+</main>
+
+<footer>
+  <p>Method: Coughlin et al. 2014; Thompson et al. 2018 (EphemMatch, MIT). Data: Kepler DR25 and the NASA Exoplanet Archive.
+    Graph: <a href="https://relatedb.ai">Relate by Neo4j</a> 1.6.0 (WASM), same queries as the CLI and MCP server.
+    Phantom never confirms a planet.</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

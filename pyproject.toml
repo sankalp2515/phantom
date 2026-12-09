@@ -1,0 +1,22 @@
+[project]
+name = "phantom-vet"
+version = "0.1.0"
+description = "Is this Kepler dip really from your star? Contamination vetting on a Relate graph of the Kepler detector."
+requires-python = ">=3.10"
+dependencies = ["relate-db==1.6.0"]
+license = {text = "MIT"}
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.2,<2"]
+test = ["pytest"]
+
+[project.scripts]
+phantom = "phantom.cli:run"
+phantom-mcp = "phantom.mcp_server:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["phantom"]

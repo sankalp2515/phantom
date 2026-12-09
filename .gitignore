@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+eval/smoke.json
+*.rl.lock
+.tools/
+web/node_modules/

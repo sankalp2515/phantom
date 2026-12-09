@@ -1,0 +1,333 @@
+{
+ "labels": 1859,
+ "note": "Labels are DR25 ephemeris-match attributions (Thompson et al. 2018), produced by the method Phantom re-implements: agreement shows a faithful implementation, not new-candidate accuracy. Flag 0 rows have an identified parent; flag 1-3 rows have an uncertain one.",
+ "arms": {
+  "G graph": {
+   "ALL": {
+    "n": 1859,
+    "hit1": 1829,
+    "hit5": 1856,
+    "hit1_pct": 98.4,
+    "hit5_pct": 99.8,
+    "mean_candidate_stars": 3.15
+   },
+   "Col-Anomaly": {
+    "n": 246,
+    "hit1": 232,
+    "hit5": 244,
+    "hit1_pct": 94.3,
+    "hit5_pct": 99.2,
+    "mean_candidate_stars": 3.33
+   },
+   "Cross-Talk": {
+    "n": 18,
+    "hit1": 18,
+    "hit5": 18,
+    "hit1_pct": 100.0,
+    "hit5_pct": 100.0,
+    "mean_candidate_stars": 5.11
+   },
+   "Direct-PRF": {
+    "n": 1587,
+    "hit1": 1572,
+    "hit5": 1586,
+    "hit1_pct": 99.1,
+    "hit5_pct": 99.9,
+    "mean_candidate_stars": 3.11
+   },
+   "Reflection": {
+    "n": 8,
+    "hit1": 7,
+    "hit5": 8,
+    "hit1_pct": 87.5,
+    "hit5_pct": 100.0,
+    "mean_candidate_stars": 2.12
+   },
+   "ambiguous parent (flag 1-3)": {
+    "n": 292,
+    "hit1": 263,
+    "hit5": 289,
+    "hit1_pct": 90.1,
+    "hit5_pct": 99.0,
+    "mean_candidate_stars": 2.45
+   },
+   "clean (DR25 flag 0)": {
+    "n": 1567,
+    "hit1": 1566,
+    "hit5": 1567,
+    "hit1_pct": 99.9,
+    "hit5_pct": 100.0,
+    "mean_candidate_stars": 3.29
+   }
+  },
+  "G' graph, star treated as uncatalogued": {
+   "ALL": {
+    "n": 1859,
+    "hit1": 1824,
+    "hit5": 1853,
+    "hit1_pct": 98.1,
+    "hit5_pct": 99.7,
+    "mean_candidate_stars": 3.15
+   },
+   "Col-Anomaly": {
+    "n": 246,
+    "hit1": 228,
+    "hit5": 242,
+    "hit1_pct": 92.7,
+    "hit5_pct": 98.4,
+    "mean_candidate_stars": 3.34
+   },
+   "Cross-Talk": {
+    "n": 18,
+    "hit1": 17,
+    "hit5": 17,
+    "hit1_pct": 94.4,
+    "hit5_pct": 94.4,
+    "mean_candidate_stars": 5.06
+   },
+   "Direct-PRF": {
+    "n": 1587,
+    "hit1": 1572,
+    "hit5": 1586,
+    "hit1_pct": 99.1,
+    "hit5_pct": 99.9,
+    "mean_candidate_stars": 3.11
+   },
+   "Reflection": {
+    "n": 8,
+    "hit1": 7,
+    "hit5": 8,
+    "hit1_pct": 87.5,
+    "hit5_pct": 100.0,
+    "mean_candidate_stars": 2.12
+   },
+   "ambiguous parent (flag 1-3)": {
+    "n": 292,
+    "hit1": 260,
+    "hit5": 288,
+    "hit1_pct": 89.0,
+    "hit5_pct": 98.6,
+    "mean_candidate_stars": 2.45
+   },
+   "clean (DR25 flag 0)": {
+    "n": 1567,
+    "hit1": 1564,
+    "hit5": 1565,
+    "hit1_pct": 99.8,
+    "hit5_pct": 99.9,
+    "mean_candidate_stars": 3.28
+   }
+  },
+  "T timing only, no geometry": {
+   "ALL": {
+    "n": 1859,
+    "hit1": 1647,
+    "hit5": 1811,
+    "hit1_pct": 88.6,
+    "hit5_pct": 97.4,
+    "mean_candidate_stars": 20.78
+   },
+   "Col-Anomaly": {
+    "n": 246,
+    "hit1": 164,
+    "hit5": 225,
+    "hit1_pct": 66.7,
+    "hit5_pct": 91.5,
+    "mean_candidate_stars": 13.92
+   },
+   "Cross-Talk": {
+    "n": 18,
+    "hit1": 18,
+    "hit5": 18,
+    "hit1_pct": 100.0,
+    "hit5_pct": 100.0,
+    "mean_candidate_stars": 10.39
+   },
+   "Direct-PRF": {
+    "n": 1587,
+    "hit1": 1461,
+    "hit5": 1563,
+    "hit1_pct": 92.1,
+    "hit5_pct": 98.5,
+    "mean_candidate_stars": 22.01
+   },
+   "Reflection": {
+    "n": 8,
+    "hit1": 4,
+    "hit5": 5,
+    "hit1_pct": 50.0,
+    "hit5_pct": 62.5,
+    "mean_candidate_stars": 10.25
+   },
+   "ambiguous parent (flag 1-3)": {
+    "n": 292,
+    "hit1": 133,
+    "hit5": 245,
+    "hit1_pct": 45.5,
+    "hit5_pct": 83.9,
+    "mean_candidate_stars": 12.75
+   },
+   "clean (DR25 flag 0)": {
+    "n": 1567,
+    "hit1": 1514,
+    "hit5": 1566,
+    "hit1_pct": 96.6,
+    "hit5_pct": 99.9,
+    "mean_candidate_stars": 22.27
+   }
+  },
+  "B sky cone, brightness-scaled": {
+   "ALL": {
+    "n": 1859,
+    "hit1": 1574,
+    "hit5": 1586,
+    "hit1_pct": 84.7,
+    "hit5_pct": 85.3,
+    "mean_candidate_stars": 2.17
+   },
+   "Col-Anomaly": {
+    "n": 246,
+    "hit1": 0,
+    "hit5": 0,
+    "hit1_pct": 0.0,
+    "hit5_pct": 0.0,
+    "mean_candidate_stars": 0.33
+   },
+   "Cross-Talk": {
+    "n": 18,
+    "hit1": 0,
+    "hit5": 0,
+    "hit1_pct": 0.0,
+    "hit5_pct": 0.0,
+    "mean_candidate_stars": 0.22
+   },
+   "Direct-PRF": {
+    "n": 1587,
+    "hit1": 1574,
+    "hit5": 1586,
+    "hit1_pct": 99.2,
+    "hit5_pct": 99.9,
+    "mean_candidate_stars": 2.49
+   },
+   "Reflection": {
+    "n": 8,
+    "hit1": 0,
+    "hit5": 0,
+    "hit1_pct": 0.0,
+    "hit5_pct": 0.0,
+    "mean_candidate_stars": 0.0
+   },
+   "ambiguous parent (flag 1-3)": {
+    "n": 292,
+    "hit1": 129,
+    "hit5": 140,
+    "hit1_pct": 44.2,
+    "hit5_pct": 47.9,
+    "mean_candidate_stars": 1.07
+   },
+   "clean (DR25 flag 0)": {
+    "n": 1567,
+    "hit1": 1445,
+    "hit5": 1446,
+    "hit1_pct": 92.2,
+    "hit5_pct": 92.3,
+    "mean_candidate_stars": 2.38
+   }
+  },
+  "A sky cone, 60 arcsec": {
+   "ALL": {
+    "n": 1859,
+    "hit1": 802,
+    "hit5": 804,
+    "hit1_pct": 43.1,
+    "hit5_pct": 43.2,
+    "mean_candidate_stars": 0.89
+   },
+   "Col-Anomaly": {
+    "n": 246,
+    "hit1": 0,
+    "hit5": 0,
+    "hit1_pct": 0.0,
+    "hit5_pct": 0.0,
+    "mean_candidate_stars": 0.12
+   },
+   "Cross-Talk": {
+    "n": 18,
+    "hit1": 0,
+    "hit5": 0,
+    "hit1_pct": 0.0,
+    "hit5_pct": 0.0,
+    "mean_candidate_stars": 0.11
+   },
+   "Direct-PRF": {
+    "n": 1587,
+    "hit1": 802,
+    "hit5": 804,
+    "hit1_pct": 50.5,
+    "hit5_pct": 50.7,
+    "mean_candidate_stars": 1.02
+   },
+   "Reflection": {
+    "n": 8,
+    "hit1": 0,
+    "hit5": 0,
+    "hit1_pct": 0.0,
+    "hit5_pct": 0.0,
+    "mean_candidate_stars": 0.0
+   },
+   "ambiguous parent (flag 1-3)": {
+    "n": 292,
+    "hit1": 64,
+    "hit5": 65,
+    "hit1_pct": 21.9,
+    "hit5_pct": 22.3,
+    "mean_candidate_stars": 0.4
+   },
+   "clean (DR25 flag 0)": {
+    "n": 1567,
+    "hit1": 738,
+    "hit5": 739,
+    "hit1_pct": 47.1,
+    "hit5_pct": 47.2,
+    "mean_candidate_stars": 0.98
+   }
+  }
+ },
+ "mechanism_agreement": {
+  "agree": 1859
+ },
+ "graph_ms_median": 24.6,
+ "graph_ms_p95": 45.6,
+ "independent": {
+  "CONFIRMED": {
+   "n": 2741,
+   "flagged": 0,
+   "pct": 0.0
+  },
+  "CANDIDATE": {
+   "n": 1764,
+   "flagged": 1,
+   "pct": 0.1
+  },
+  "FALSE POSITIVE": {
+   "n": 4321,
+   "flagged": 983,
+   "pct": 22.7
+  },
+  "FP centroid offset": {
+   "n": 1693,
+   "flagged": 759,
+   "pct": 44.8
+  },
+  "FP centroid offset, no ephemeris flag": {
+   "n": 905,
+   "flagged": 16,
+   "pct": 1.8
+  },
+  "FP ephemeris match": {
+   "n": 1025,
+   "flagged": 953,
+   "pct": 93.0
+  }
+ }
+}

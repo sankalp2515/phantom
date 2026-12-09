@@ -1,0 +1,87 @@
+"""Phantom as a read-only MCP server, so a discovery agent can vet a candidate before it reports one.
+
+  phantom-mcp                      # stdio, opens phantom.rl read-only
+  PHANTOM_DB=path/to/phantom.rl phantom-mcp
+
+Tools return the same rows as the CLI (`phantom vet --json`). The graph is opened read-only:
+no tool can change it. For free-form Cypher over the same file, use Relate's own server:
+  relate serve --mcp stdio --database phantom.rl --read-only
+"""
+from __future__ import annotations
+
+import os
+
+import relate
+from mcp.server.fastmcp import FastMCP
+from mcp.types import ToolAnnotations
+
+from .cli import BJD_TO_INTERNAL, BKJD_TO_INTERNAL, DEFAULT_DB
+from .family import detector_path, family
+from .vet import vet, vet_signal
+
+mcp = FastMCP("phantom", instructions=(
+    "Phantom checks whether a Kepler transit-like signal could be light from a different star reaching the "
+    "target through the sky, the optics or the detector. Call vet_candidate before reporting any new Kepler "
+    "planet candidate. Verdicts are: known signal, contamination suspected, conflicting evidence, insufficient "
+    "evidence, no known conflict detected. Phantom never confirms a planet."))
+
+_con = None
+READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
+
+
+def con():
+    global _con
+    if _con is None:
+        _con = relate.connect(os.environ.get("PHANTOM_DB", DEFAULT_DB), read_only=True)
+    return _con
+
+
+def _slim(r: dict, n: int = 5) -> dict:
+    r = dict(r)
+    r["suspects"] = r["suspects"][:n]
+    return r
+
+
+@mcp.tool(annotations=READ_ONLY)
+def vet_candidate(period_days: float, kic: int | None = None, epoch_bkjd: float | None = None,
+                  epoch_bjd: float | None = None, depth_ppm: float | None = None,
+                  ra_deg: float | None = None, dec_deg: float | None = None, kepmag: float | None = None) -> dict:
+    """Is this Kepler signal really from this star? Give the KIC (or RA/Dec/Kp for stars that were not
+    Kepler targets), the period, and ideally the transit epoch (BKJD = BJD-2454833) and depth in ppm.
+    Returns a verdict, a one-sentence reason, and ranked suspected source stars with the physical route."""
+    epoch = (epoch_bkjd + BKJD_TO_INTERNAL if epoch_bkjd is not None
+             else epoch_bjd + BJD_TO_INTERNAL if epoch_bjd is not None else None)
+    depth = depth_ppm / 1e6 if depth_ppm is not None else None
+    return _slim(vet(con(), kic, period_days, epoch, depth, ra=ra_deg, dec=dec_deg, kepmag=kepmag))
+
+
+@mcp.tool(annotations=READ_ONLY)
+def vet_known_signal(signal_id: str) -> dict:
+    """Vet a catalogued Kepler signal by id, e.g. 'KOI-3132.01' or a DR25 TCE id like '009541295-01'."""
+    return _slim(vet_signal(con(), signal_id))
+
+
+@mcp.tool(annotations=READ_ONLY)
+def explain_route(kic: int, source_kic: int) -> list:
+    """The detector walk between a target star and a suspected source, per observing season:
+    columns stepped along, rows, and readout outputs. Empty if they never share a detector column."""
+    return detector_path(con(), kic, source_kic)
+
+
+@mcp.tool(annotations=READ_ONLY)
+def find_family(source_kic: int, limit: int = 50) -> dict:
+    """Every catalogued signal on other stars that this star's own signals could be producing."""
+    if not 1 <= limit <= 200:
+        raise ValueError("limit must be between 1 and 200")
+    f = family(con(), source_kic)
+    f["total_echoes"] = len(f["echoes"])
+    f["echoes"] = f["echoes"][:limit]
+    return f
+
+
+def main():
+    mcp.run()
+
+
+if __name__ == "__main__":
+    main()
