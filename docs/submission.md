@@ -11,7 +11,7 @@ In November 2026 amateurs working with AI agents reported hundreds of new transi
 Give Phantom a candidate (KIC, period, transit time, depth) and it returns one of five verdicts: known signal, contamination suspected, conflicting evidence, insufficient evidence, or no known conflict detected. It gives a one-sentence reason, the ranked suspected source stars, and the physical route: sky, reflection, a shared CCD column, or readout cross-talk. It never says "planet", and it abstains when it lacks detector coverage. It also works backwards: give it a bright star and it lists every signal elsewhere that star may be producing.
 
 Highlights from the demo:
-- **KOI-3132.01**, still a NASA planet candidate, matches a 37%-deep eclipsing binary 132″ away in period and transit time.
+- **KOI-3132.01**, still a NASA planet candidate, matches a 37%-deep eclipsing binary 132″ away in period and transit time. We then checked the Kepler light curves: KOI-3132.01's folded light curve is a scaled copy of the binary's around the whole orbit (χ² 25.6 vs 106.9 for a planet; three control stars show nothing), and NASA's pipeline had measured the dip's light 4.6″ (about 14σ) off the target. Our analysis, not a NASA disposition.
 - A signal whose source is **1,990″ away**: the two stars share a CCD column in all four observing seasons.
 - **RR Lyrae** has 336 possible echoes on 274 stars, up to 2.5° away.
 

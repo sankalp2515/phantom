@@ -5,3 +5,4 @@ eval/smoke.json
 *.rl.lock
 .tools/
 web/node_modules/
+analysis/*.npz

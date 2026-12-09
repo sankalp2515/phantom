@@ -38,7 +38,15 @@ VERDICT: CONTAMINATION SUSPECTED
   Suspected source: KIC 9541127 (an eclipsing binary, Kp 12.56)
 ```
 
-That is **KOI-3132.01, which the NASA Exoplanet Archive still lists as a planet candidate.** Its period and transit time match a 37%-deep eclipsing binary 132″ away. Kepler's own 2018 catalogue already named that binary as the source of two neighbouring false positives. Phantom does not claim KOI-3132.01 is not a planet. It says the evidence points to a different star and that it deserves a pixel-level check before anyone spends telescope time on it.
+That is **KOI-3132.01, which the NASA Exoplanet Archive still lists as a planet candidate.** Its period and transit time match a 37%-deep eclipsing binary 132″ away, and Kepler's 2018 catalogue already named that binary as the source of two neighbouring false positives.
+
+We then checked the Kepler data itself ([full write-up](docs/koi3132.md)):
+- KOI-3132.01's folded light curve is a scaled copy of the binary's around the whole orbit, including the brightness changes between eclipses that a planet cannot produce. A planet model fits with χ² 106.9; the scaled binary fits with χ² 25.6. Three unrelated control stars show nothing.
+- NASA's own pipeline measured the in-transit light 4.6″ (about 14σ) off the target, towards the binary's side, and detected a secondary eclipse. The candidate was never flagged because too few difference images were available.
+
+![KOI-3132.01 follows the binary](docs/koi3132.png)
+
+This is our analysis of public data, not a NASA disposition, so Phantom's verdict stays "contamination suspected".
 
 Three ways to ask:
 
