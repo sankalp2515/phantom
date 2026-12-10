@@ -5,6 +5,7 @@ import { prfReach } from "../phantom.js";
 import { css, fit, fmt, highlight, reduced } from "./site.js";
 import { loadReport, renderEvidence, coverage, topSource, nextChecks, bearing, command } from "./evidence.js";
 import { mountWalk } from "./walk.js";
+import { mountTessMap } from "./tessmap.js";
 
 const VERDICT = {
   "contamination suspected": { cls: "contam", say: "Contamination suspected" },
@@ -12,6 +13,8 @@ const VERDICT = {
   "insufficient evidence": { cls: "insuff", say: "Insufficient evidence" },
   "conflicting evidence": { cls: "conflict", say: "Conflicting evidence" },
   "known signal": { cls: "known", say: "Known signal" },
+  "eclipsing binary at this position": { cls: "contam", say: "Eclipsing binary at this position" },
+  "same signal as another TOI": { cls: "conflict", say: "Same signal as another TOI" },
 };
 const MECH = {
   "Direct-PRF": { v: "--r-sky", name: "Sky", words: "its light spreads across the sky onto your star" },
@@ -30,6 +33,12 @@ const EXAMPLES = {
     evidence: { href: "case.html", label: "Archival evidence for this source: the KOI-3132.01 case" } },
   rrlyr: { mode: "family", f: { source: 7198959 } },
   kepler10: { mode: "known", f: { signal: "KOI-72.01" }, report: "kepler10" },
+  toi3063: { mode: "tess", f: { toi: "TOI-3063.01" } },
+  toi4870: { mode: "tess", f: { toi: "TOI-4870.01" } },
+  toi3142: { mode: "tess", f: { toi: "TOI-3142.01" } },
+  toi1832: { mode: "tess", f: { toi: "TOI-1832.01" } },
+  toi3064: { mode: "tess", f: { toi: "TOI-3064.01" } },
+  toi700: { mode: "tess", f: { toi: "TOI-700.01" } },
 };
 const CAVEAT = "Only stars with a catalogued signal can be named, so this rules out known sources, not every source. A pixel-level check (centroid or difference image) comes next.";
 const STAGES = ["modules", "outputs", "detector columns", "column links", "stars", "detector positions", "signals"];
@@ -71,6 +80,7 @@ export function mountApp(root, { autostart = true } = {}) {
   }
 
   function progress(m) {
+    if (/^tess|^TESS/.test(m.label)) return tessProgress(m);
     if (m.label === "download") {
       const mb = (x) => (x / 1048576).toFixed(1);
       $("[data-bar]").style.transform = `scaleX(${(0.15 * (m.total ? m.done / m.total : 0.5)).toFixed(3)})`;
@@ -195,17 +205,26 @@ export function mountApp(root, { autostart = true } = {}) {
   let TOT = null, view = "walk", walkSeq = 0;
   const field = $(".field"), walkCv = $("canvas.app-walk"), viewbar = $("[data-viewbar]"), funnel = $("[data-funnel]");
   const walkView = mountWalk({ canvas: walkCv, tip: $("[data-walk-tip]") });
+  const tessCv = $("canvas.app-tess"), tessMap = mountTessMap({ canvas: tessCv, tip: $("[data-walk-tip]") });
+  const FUNNEL = {
+    kepler: ["nodes in the graph", "stars reached by a route", "signals on those stars", "same period and timing", "plausible sources"],
+    tess: ["nodes in the TESS graph", "stars within 3′", "signals on those stars", "same period and timing", "plausible sources"],
+  };
+  const funnelWords = (kind) => funnel.querySelectorAll("li:not(.ms) span").forEach((el, i) => { el.textContent = FUNNEL[kind][i]; });
   const setK = (k, v) => { const el = funnel.querySelector(`[data-k="${k}"]`); if (el) el.textContent = v; };
   function setView(v) {
     field.dataset.view = v;
-    walkCv.hidden = v === "sky";
+    viewbar.dataset.kind = v === "tess" ? "tess" : "kepler";
+    tessCv.hidden = v !== "tess";
+    tessMap.setActive(v === "tess");
+    walkCv.hidden = v === "sky" || v === "tess";
     viewbar.querySelectorAll("[data-view-btn]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewBtn === v)));
-    walkView.setActive(v !== "sky");
+    walkView.setActive(v === "walk" || v === "local");
     walkView.setMap(v === "local");
     if (v === "sky" && SKY.stars.length) { renderBase(); if (!revealRaf) drawSky(); }
   }
   viewbar.querySelectorAll("[data-view-btn]").forEach((b) => b.addEventListener("click", () => { view = b.dataset.viewBtn; setView(view); }));
-  $("[data-replay]").addEventListener("click", () => walkView.replay());
+  $("[data-replay]").addEventListener("click", () => (field.dataset.view === "tess" ? tessMap.replay() : walkView.replay()));
   // the walk runs after the verdict is on screen: a second, read-only round trip to the worker
   async function showWalk(msg) {
     const my = ++walkSeq;
@@ -214,6 +233,7 @@ export function mountApp(root, { autostart = true } = {}) {
     let w;
     try { w = (await ask({ ...msg, type: "walk" })).result; } catch (e) { return; }
     if (my !== walkSeq) return;   // a newer check started meanwhile
+    funnelWords("kepler");
     walkView.show(w);
     // machine-readable summary of what was drawn, for tests and assistive tech
     walkCv.dataset.ruled = w.ruled.map((r) => r.signal).join(" ");
@@ -251,6 +271,7 @@ export function mountApp(root, { autostart = true } = {}) {
     mode = m;
     tabs.forEach((b) => { const on = b.dataset.mode === m; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
     root.querySelectorAll(".mode").forEach((d) => { d.hidden = d.dataset.mode !== m; });
+    root.querySelectorAll(".examples[data-set]").forEach((d) => { d.hidden = (d.dataset.set === "tess") !== (m === "tess"); });
   }
   const form = $("form.ask");
   let example = null, lastArgs0 = null;   // the worked example being shown, if any
@@ -264,7 +285,7 @@ export function mountApp(root, { autostart = true } = {}) {
     setMode(ex.mode);
     for (const el of form.querySelectorAll("input")) el.value = "";
     for (const [k, v] of Object.entries(ex.f)) form.elements[k].value = v;
-    const more = form.querySelector(".more"); if (more) more.open = ex.f.ra !== undefined;
+    form.querySelectorAll(".more").forEach((d) => { d.open = ex.f.ra !== undefined; });
     check();
   }
 
@@ -273,10 +294,10 @@ export function mountApp(root, { autostart = true } = {}) {
     if (readyState !== "ready") { queued = q; start(); return; }
     example = null;
     root.querySelectorAll("[data-ex]").forEach((b) => b.setAttribute("aria-pressed", "false"));
-    setMode(q.signal ? "known" : q.source ? "family" : "new");
+    setMode(q.signal ? "known" : q.source ? "family" : q.toi || q.tperiod ? "tess" : "new");
     for (const el of form.querySelectorAll("input")) el.value = "";
     for (const [k, v] of Object.entries(q)) if (form.elements[k]) form.elements[k].value = v;
-    const more = form.querySelector(".more"); if (more) more.open = q.ra !== undefined;
+    form.querySelectorAll(".more").forEach((d) => { d.open = q.ra !== undefined || q.tra !== undefined; });
     check();
   }
   function syncURL(name) {
@@ -285,6 +306,10 @@ export function mountApp(root, { autostart = true } = {}) {
     if (name) u.searchParams.set("ex", name);
     else if (mode === "known") u.searchParams.set("signal", form.elements.signal.value.trim());
     else if (mode === "family") u.searchParams.set("source", form.elements.source.value.trim());
+    else if (mode === "tess") {
+      if (form.elements.toi.value.trim()) u.searchParams.set("toi", form.elements.toi.value.trim());
+      else for (const k of ["tra", "tdec", "tmag", "tperiod", "tepoch", "tdepth"]) { const v = form.elements[k].value.trim(); if (v) u.searchParams.set(k, v); }
+    }
     else for (const k of ["kic", "period", "epoch", "depth", "ra", "dec", "kepmag"]) { const v = form.elements[k].value.trim(); if (v) u.searchParams.set(k, v); }
     history.replaceState(null, "", u);
   }
@@ -293,7 +318,23 @@ export function mountApp(root, { autostart = true } = {}) {
     const f = form.elements, go = $("[data-go]");
     go.disabled = true; root.classList.add("busy");
     try {
-      if (mode === "family") {
+      if (mode === "tess") {
+        const toi = f.toi.value.trim();
+        let msg;
+        if (toi) msg = { type: "tess", toi };
+        else {
+          const t = { ra: num(f.tra.value), dec: num(f.tdec.value), period: num(f.tperiod.value), epoch: num(f.tepoch.value),
+            depth: num(f.tdepth.value) === null ? null : num(f.tdepth.value) / 1e6, tmag: num(f.tmag.value) };
+          if (t.period === null && t.ra === null) throw new Error("Enter a TOI, such as TOI-3063.01, or a position with a period.");
+          if (t.period === null || !(t.period > 0)) throw new Error("A period in days is needed.");
+          if (t.ra === null || t.dec === null) throw new Error("Give both RA and Dec in degrees.");
+          if (t.epoch !== null && t.epoch < 2400000) throw new Error("Give the epoch as a full BJD, such as 2459000.5 (TESS BTJD + 2457000).");
+          msg = { type: "tess", args: t };
+        }
+        tessWaiting();
+        const { result } = await ask(msg);
+        showTess(result);
+      } else if (mode === "family") {
         const kic = num(f.source.value);
         if (!kic) throw new Error("Enter a source KIC number.");
         const { result, ms } = await ask({ type: "family", kic });
@@ -325,7 +366,7 @@ export function mountApp(root, { autostart = true } = {}) {
       $("[data-verdict]").className = "verdict err";
       $("[data-verdict]").innerHTML = `<div class="state">Could not check</div><p class="why">${esc(err.message)}</p>`;
       $("[data-route]").innerHTML = ""; $("[data-suspects]").innerHTML = ""; $("[data-evidence]").hidden = true;
-      walkSeq++; walkView.clear(); funnel.hidden = true; viewbar.hidden = true; setView("sky");
+      walkSeq++; walkView.clear(); tessMap.clear(); funnel.hidden = true; viewbar.hidden = true; setView("sky");
     } finally {
       go.disabled = false; root.classList.remove("busy");
       syncURL(Object.keys(EXAMPLES).find((k) => EXAMPLES[k] === example) || null);
@@ -465,6 +506,72 @@ export function mountApp(root, { autostart = true } = {}) {
     p.textContent = `PROFILE (${ms} ms)\n` + JSON.stringify(result.plan ?? result, null, 1);
   });
 
+  // ---------- TESS answer ----------
+  let tessInfo = null;
+  function tessProgress(m) {
+    if (m.label === "tess ready") { tessInfo = m; return; }
+    const v = $("[data-verdict]");
+    if (!v.classList.contains("waiting")) return;
+    const words = m.label === "tess download" ? "Downloading the TESS catalogue snapshot (1.4 MB)"
+      : `${fmt.format(m.done)} of ${fmt.format(m.total)} ${m.label === "TESS stars" ? "stars" : "signals"} loaded into Relate`;
+    v.querySelector(".why").textContent = words;
+  }
+  function tessWaiting() {
+    if (tessInfo) return;
+    show();
+    const v = $("[data-verdict]");
+    v.className = "verdict waiting";
+    v.innerHTML = `<div class="state">Building the TESS graph</div><p class="why">Starting…</p><div class="meta num">Once per browser: 8,074 TOIs and 4,534 Gaia DR3 eclipsing binaries, in a second Relate store.</div>`;
+  }
+  const bjdToUTC = (b) => new Date((b - 2440587.5) * 86400000).toISOString().slice(0, 16).replace("T", " ") + " UTC";
+  function showTess(w) {
+    walkSeq++;
+    show();
+    const r = w.res, v = VERDICT[r.verdict] || { cls: "", say: r.verdict };
+    $("[data-verdict]").className = `verdict ${v.cls}`;
+    const built = tessInfo && tessInfo.built ? ` · TESS graph built in ${(tessInfo.ms / 1000).toFixed(1)} s` : "";
+    $("[data-verdict]").innerHTML = `<div class="state">${esc(v.say)}</div><p class="why">${esc(r.why)}</p>
+      ${r.verdict === "no known conflict detected" ? `<p class="caveat">Phantom checks catalogued signals only. Most TESS false positives are found by ground-based photometry on stars no catalogue lists as variable.</p>` : ""}
+      <div class="meta num">${r.toi ? `${esc(r.toi)} · TIC ${r.tic} · TFOPWG ${esc(r.disposition || "no disposition")} · ` : "your position · "}answered by Relate in ${w.ms} ms${built}</div>`;
+    tessMap.show(w);
+    viewbar.hidden = false;
+    setView("tess");
+    funnelWords("tess");
+    const signals = w.around.reduce((a, s) => a + s.nsig, 0);
+    const plaus = new Set(r.matches.filter((m) => m.plausible && !m.same_star && m.tsig !== null).map((m) => m.star)).size;
+    setK("nodes", fmt.format(w.totals.stars + w.totals.signals)); setK("reached", fmt.format(w.around.length));
+    setK("signals", fmt.format(signals)); setK("matches", fmt.format(r.matches.length)); setK("sources", fmt.format(plaus));
+    setK("ms", `TESS store: ${w.storage === "OPFS" ? "saved in this browser" : "in memory"}`);
+    funnel.querySelector(".end").classList.toggle("hit", r.verdict === "contamination suspected");
+    funnel.hidden = false;
+    const cmd = r.toi ? `phantom tess --toi ${r.toi.replace("TOI-", "")}` : `phantom tess --ra ${r.ra} --dec ${r.dec} --period ${r.period}${r.epoch !== null ? " --epoch-bjd " + r.epoch : ""}${r.depth ? " --depth " + Math.round(r.depth * 1e6) : ""}${r.tmag ? " --tmag " + r.tmag : ""}`;
+    let html = `<h3>Next check</h3><p class="lead">${esc(r.next_check || "Nothing catalogued to check. A centroid or difference-image test on the TESS pixels is the next step before follow-up.")}</p>`;
+    if (r.next_transits_bjd) html += `<p class="note">Predicted next transits: ${r.next_transits_bjd.map((b) => `<span class="num">BJD ${b.toFixed(3)}</span> (${bjdToUTC(b)})`).join(", ")}.</p>`;
+    if (r.comment) html += `<p class="note">ExoFOP comment: “${esc(r.comment)}”</p>`;
+    html += `<p class="note">The same answer on the command line: <code>${esc(cmd)}</code></p>`;
+    $("[data-route]").innerHTML = html;
+    if (!r.matches.length) $("[data-suspects]").innerHTML = `<h3>Matching signals</h3><p class="note">No TOI or Gaia DR3 eclipsing binary within 3′ runs on this period and transit time.</p>`;
+    else {
+      const rows = r.matches.slice(0, 10).map((m, i) => {
+        const note = m.same_star ? "same position" : !m.plausible ? "too faint to make the dip" : i === 0 ? "lead" : "";
+        const cls = [i === 0 && m.plausible ? "lead-row" : "", !m.plausible ? "unlikely" : ""].join(" ").trim();
+        return `<tr class="${cls}"><td><span class="sig">${esc(m.signal)}</span><span class="kic">${m.src === "GaiaEB" ? "Gaia eclipsing binary" : esc(m.star) + " · " + esc(m.disposition || "-")}${note ? " · " + note : ""}</span></td>`
+          + `<td class="num">${m.sep}″</td><td class="num">${m.ratio === 1 ? "1:1" : "1:" + m.ratio} · ${m.psig}σ</td>`
+          + `<td class="num">${m.tsig === null ? "no time" : `${m.resid_h} h · ${m.tsig}σ`}</td>`
+          + `<td class="num">${m.needed_depth ? Math.round(100 * m.needed_depth) + "%" + (m.src === "GaiaEB" ? " / " + Math.round(100 * m.depth) + "%" : "") : "-"}</td></tr>`;
+      }).join("");
+      $("[data-suspects]").innerHTML = `<h3>Matching signals <span class="count num">${r.matches.length}</span></h3><div class="scroll-x"><table class="sus">
+        <thead><tr><th>Signal</th><th>Away</th><th>Period</th><th>Transit time</th><th>Needs / has</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <p class="note">"Needs" is the eclipse depth that star would need on its own to make this dip once its light is mixed with the target's; "has" is the depth Gaia measured.</p>`;
+    }
+    $("[data-cypher]").innerHTML = highlight(w.query);
+    $("[data-profile-btn]").hidden = true; $("[data-profile]").hidden = true;
+    $("[data-evidence]").hidden = true;
+    lastArgs = null;
+    tessCv.setAttribute("aria-label", `Sky within 3 arcminutes of ${r.toi || "the target"}: ${w.around.length} catalogued stars, ${r.matches.length} with a signal on the same clock.`);
+    tessCv.dataset.matches = r.matches.map((m) => m.signal).join("|");
+  }
+
   async function showFamily(f, ms) {
     show();
     const counts = {};
@@ -495,6 +602,11 @@ export function mountApp(root, { autostart = true } = {}) {
     if (ex && EXAMPLES[ex]) queued = ex;
     else if (qs.get("signal")) queued = { signal: qs.get("signal") };
     else if (qs.get("source")) queued = { source: qs.get("source") };
+    else if (qs.get("toi")) queued = { toi: qs.get("toi") };
+    else if (qs.get("tperiod")) {
+      queued = {};
+      for (const k of ["tra", "tdec", "tmag", "tperiod", "tepoch", "tdepth"]) if (qs.get(k)) queued[k] = qs.get(k);
+    }
     else if (qs.get("period")) {
       queued = {};
       for (const k of ["kic", "period", "epoch", "depth", "ra", "dec", "kepmag"]) if (qs.get(k)) queued[k] = qs.get(k);

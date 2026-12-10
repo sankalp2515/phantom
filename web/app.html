@@ -62,7 +62,8 @@
             <div class="tabs" role="tablist" aria-label="What to check">
               <button type="button" role="tab" data-mode="new" aria-selected="true">Candidate</button>
               <button type="button" role="tab" data-mode="known" aria-selected="false" tabindex="-1">Known signal</button>
-              <button type="button" role="tab" data-mode="family" aria-selected="false" tabindex="-1">Source star</button>
+              <button type="button" role="tab" data-mode="family" aria-selected="false" tabindex="-1" title="Every echo of one source star">Source</button>
+              <button type="button" role="tab" data-mode="tess" aria-selected="false" tabindex="-1">TESS</button>
             </div>
             <div class="mode" data-mode="new">
               <label class="fld wide">KIC number<input name="kic" inputmode="numeric" placeholder="9541295"></label>
@@ -83,8 +84,30 @@
             <div class="mode" data-mode="family" hidden>
               <label class="fld wide">Source KIC<input name="source" inputmode="numeric" placeholder="7198959"></label>
             </div>
+            <div class="mode" data-mode="tess" hidden>
+              <label class="fld wide">TOI<input name="toi" placeholder="TOI-3063.01" spellcheck="false"></label>
+              <details class="more"><summary>Not a TOI? Give a position</summary>
+                <div class="grid3">
+                  <label class="fld">RA<small>deg</small><input name="tra" inputmode="decimal"></label>
+                  <label class="fld">Dec<small>deg</small><input name="tdec" inputmode="decimal"></label>
+                  <label class="fld">T<small>mag</small><input name="tmag" inputmode="decimal"></label>
+                  <label class="fld">Period<small>days</small><input name="tperiod" inputmode="decimal"></label>
+                  <label class="fld">Epoch<small>BJD</small><input name="tepoch" inputmode="decimal"></label>
+                  <label class="fld">Depth<small>ppm</small><input name="tdepth" inputmode="decimal"></label>
+                </div>
+              </details>
+            </div>
             <button class="btn primary" type="submit" data-go disabled>Check the signal</button>
-            <div class="examples">
+            <div class="examples" data-set="tess" hidden>
+              <p>TESS · OPEN CANDIDATES, CHECKED 10 DEC 2026</p>
+              <button type="button" data-ex="toi3063" aria-pressed="false"><b>TOI-3063.01</b>A Gaia binary 4.5″ away runs on its clock</button>
+              <button type="button" data-ex="toi4870" aria-pressed="false"><b>TOI-4870.01</b>A binary 5.7″ away; the pipeline flagged a nearby offset</button>
+              <button type="button" data-ex="toi3142" aria-pressed="false"><b>TOI-3142.01</b>The binary is the target itself</button>
+              <button type="button" data-ex="toi1832" aria-pressed="false"><b>TOI-1832.01</b>The same signal as another TOI</button>
+              <button type="button" data-ex="toi3064" aria-pressed="false"><b>TOI-3064.01</b>A 1:4 period ratio: a lead, not a suspect</button>
+              <button type="button" data-ex="toi700" aria-pressed="false"><b>TOI-700.01</b>A confirmed planet: no known conflict</button>
+            </div>
+            <div class="examples" data-set="kepler">
               <p>WORKED EXAMPLES</p>
               <button type="button" data-ex="koi3132" aria-pressed="false"><b>KOI-3132.01</b>Still listed as a planet candidate</button>
               <button type="button" data-ex="astra" aria-pressed="false"><b>KIC 5689121</b>An AI-found candidate, Kepler-169 e ruled out</button>
@@ -99,6 +122,7 @@
             <div class="verdict" data-verdict hidden></div>
             <div class="field" data-view="sky">
               <canvas class="app-sky" role="img" aria-label="The Kepler field: every star with a catalogued signal, and the routes to your star"></canvas>
+              <canvas class="app-tess" role="img" aria-label="The sky within 3 arcminutes of the TESS target, with the 21 arcsecond TESS pixel grid" hidden></canvas>
               <canvas class="app-walk" role="img" aria-label="The graph walk: the detector columns, stars and signals Relate traversed for this answer" hidden></canvas>
               <div class="walk-tip" data-walk-tip role="tooltip"></div>
               <div class="legend-walk" data-walk-legend aria-hidden="true"><span><i></i>:Star</span><span><i class="sq"></i>:Column on the NEXT chain</span><span><i class="dm"></i>:Signal</span><span><i style="--c:var(--src)"></i>suspected source</span><span><i class="cut"></i>ruled out</span></div>

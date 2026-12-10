@@ -308,3 +308,84 @@ def test_home_page_app_works(page):
     assert wait_answer(pg) == "contamination suspected"
     assert "?" not in pg.url or "ex=" not in pg.url   # the home page does not rewrite its URL
     assert page.errors == []
+
+
+# ---------------------------------------------------------------- TESS (a second Relate store)
+
+# Expected answers from `phantom tess --toi X` (tests/test_tess_parity.py checks the engines agree on 700+ TOIs)
+TESS = {
+    "toi3063": ("contamination suspected", "Gaia DR3 5258610764422238208"),
+    "toi4870": ("contamination suspected", "Gaia DR3 5409588485596696832"),
+    "toi3142": ("eclipsing binary at this position", "Gaia DR3 5854299913520272000"),
+    "toi1832": ("same signal as another toi", "TOI-4044.01"),
+    "toi3064": ("insufficient evidence", None),
+    "toi700": ("no known conflict detected", None),
+}
+
+
+@pytest.mark.parametrize("name", list(TESS))
+def test_tess_example(page, name):
+    pg = open_app(page, f"ex={name}")
+    verdict = wait_answer(pg)
+    want, lead = TESS[name]
+    assert verdict == want, (name, verdict)
+    matches = (pg.get_attribute("canvas.app-tess", "data-matches") or "").split("|")
+    if lead:
+        assert matches[0] == lead, matches
+    assert pg.get_attribute(".field", "data-view") == "tess"
+    assert pg.is_visible("canvas.app-tess") and pg.is_hidden("canvas.app-walk")
+    assert painted(pg, "canvas.app-tess") > 0.005
+    assert "phantom tess --toi" in pg.inner_text("[data-route]")
+    assert "nodes in the TESS graph" in pg.inner_text("[data-funnel]")
+    assert page.errors == [], page.errors
+
+
+def test_tess_typed_toi_and_link(page):
+    pg = open_app(page)
+    pg.click("[role=tab][data-mode=tess]")
+    assert pg.is_visible(".examples[data-set=tess]") and pg.is_hidden(".examples[data-set=kepler]")
+    pg.fill("input[name=toi]", "3258.01")             # the TOI- prefix is optional, as in the CLI
+    pg.click("[data-go]")
+    assert wait_answer(pg) == "contamination suspected"
+    assert "Gaia DR3 5190786869949701248" in pg.inner_text("[data-verdict] .why")
+    assert "toi=3258.01" in pg.url
+    pg.goto(pg.url)
+    pg.wait_for_selector(".app.ready", timeout=BUILD_MS)
+    assert wait_answer(pg) == "contamination suspected"
+
+
+def test_tess_position_mode_and_errors(page):
+    pg = open_app(page)
+    pg.click("[role=tab][data-mode=tess]")
+    pg.click("[data-mode=tess] .more summary")
+    pg.fill("input[name=tra]", "99.2")
+    pg.fill("input[name=tdec]", "-58.0")
+    pg.fill("input[name=tperiod]", "3.1")
+    pg.fill("input[name=tepoch]", "2000.5")          # a BTJD, not a full BJD: explained, not guessed
+    pg.click("[data-go]")
+    wait_answer(pg, walk=False)
+    assert "full BJD" in pg.inner_text("[data-verdict] .why")
+    pg.fill("input[name=tepoch]", "2459000.5")
+    pg.click("[data-go]")
+    assert wait_answer(pg) == "no known conflict detected"
+    assert "tperiod=3.1" in pg.url
+    pg.fill("input[name=tra]", "")
+    pg.click("[data-go]")
+    wait_answer(pg, walk=False)
+    assert "Give both RA and Dec" in pg.inner_text("[data-verdict] .why")
+    assert page.errors == []
+
+
+def test_tess_then_kepler_switches_views(page, shots):
+    pg = open_app(page, "ex=toi3063", reduced=False)
+    wait_answer(pg)
+    pg.wait_for_timeout(3500)
+    pg.locator(".app .field").screenshot(path=str(shots / "tess-dark.png"))
+    assert pg.is_hidden("[data-ex=column]")             # the Kepler examples come back with a Kepler tab
+    pg.click("[role=tab][data-mode=known]")
+    pg.click("[data-ex=column]")
+    assert wait_answer(pg) == "contamination suspected"
+    assert pg.get_attribute(".field", "data-view") == "walk"
+    assert pg.is_hidden("canvas.app-tess")
+    assert "nodes in the graph" in pg.inner_text("[data-funnel]")
+    assert page.errors == []

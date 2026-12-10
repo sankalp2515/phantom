@@ -4,7 +4,7 @@
 
 **Is that dip really from your star?** Phantom checks a Kepler or TESS planet candidate for light from another star. It names the star whose light most likely made the dip and shows the physical route it took: across the sky, through the telescope's optics, or along a CCD column. The routes are walks over a Relate graph of the Kepler detector.
 
-**New, on live TESS candidates:** checking all 5,219 open TESS Objects of Interest, Phantom finds **six with a known Gaia DR3 eclipsing binary inside the same 21″ pixel** that matches the period, the transit times and the depth, and a seventh whose own star is a Gaia eclipsing binary at twice its period. Four of the six have no follow-up light curves recorded on ExoFOP. Moving each transit time by half a period gives zero such matches. Details: [docs/tess.md](docs/tess.md).
+**New, on live TESS candidates:** checking all 5,219 open TESS Objects of Interest, Phantom finds **six with a known Gaia DR3 eclipsing binary inside the same 21″ pixel** that matches the period, the transit times and the depth, and a seventh whose own star is a Gaia eclipsing binary at twice its period. Four of the six have no follow-up light curves recorded on ExoFOP. Moving each transit time by half a period gives zero such matches. Details: [docs/tess.md](docs/tess.md). Try them in the browser, in the TESS tab: [TOI-3063.01](https://sankalp2515.github.io/phantom/app.html?ex=toi3063).
 
 ## Try it
 
@@ -215,12 +215,12 @@ Phantom can only name a source that has a catalogued signal. A false positive ca
 
 Reproduce everything: `python -m phantom eval` (about 10 minutes) and `python -m phantom independent`.
 
-**The browser gives the CLI's answers.** 29 Playwright checks drive the live site on Relate WASM. Every worked example's verdict equals the report `phantom report` wrote for the same inputs. The graph walk's look-alike list equals the report's "ruled out" list, and the family view finds the CLI's 336 RR Lyrae echoes. The checks also cover typed inputs and shared links, input errors, OPFS reuse on a second visit, light and dark themes, reduced motion, and widths from 375 to 1440 px. Details are in [docs/evaluation.md](docs/evaluation.md).
+**The browser gives the CLI's answers.** 38 Playwright checks drive the live site on Relate WASM. Every worked example's verdict equals the report `phantom report` wrote for the same inputs. The graph walk's look-alike list equals the report's "ruled out" list, and the family view finds the CLI's 336 RR Lyrae echoes. The checks also cover typed inputs and shared links, input errors, OPFS reuse on a second visit, light and dark themes, reduced motion, and widths from 375 to 1440 px. The TESS tab runs a port of `phantom/tess.py` on its own Relate store; on 726 TOIs (every one with a non-default verdict, plus a random 400) it gives the CLI's verdict, explanation and match list word for word (`tests/test_tess_parity.py`). Details are in [docs/evaluation.md](docs/evaluation.md).
 
 
 ## Limits
 
-- **Kepler only.** TESS has a different detector, so it needs its own hardware graph. The schema carries over; the data does not yet.
+- **TESS is checked at the catalogue level.** A TOI is matched against the TOIs and Gaia DR3 eclipsing binaries within 3′; TESS has no detector graph like Kepler's (cameras, CCDs, sectors) yet, so column and readout routes are not tested there.
 - **It names catalogued sources.** A contaminating star with no catalogued signal cannot be named; pixel-level centroid analysis is still needed.
 - **Tolerances are DR25's** (5σ period and epoch, ±5 columns, a brightness-scaled light-spread radius). Phantom does not refit light curves.
 - **Estimated positions** for uncatalogued stars can land on the wrong readout output near CCD edges (1.6% of placements in tests).

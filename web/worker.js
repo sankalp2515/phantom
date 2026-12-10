@@ -3,6 +3,7 @@
 import init, { RelateDb } from "./relate/relate.js";
 import { load, run, vet, vetSignal, family, detectorPath, resolveTarget, params, prfReach, skySep } from "./phantom.js";
 import * as Q from "./queries.js";
+import { loadTess, vetToi, vetTess, AROUND } from "./tess.js";
 
 // The OPFS store is named after the snapshot it holds, so a new snapshot never reuses a stale cache.
 let STORE = "phantom";
@@ -137,8 +138,48 @@ function walk(m) {
            ms: { vet: Math.round(vetMs), all: Math.round(performance.now() - t0) } };
 }
 
+// ---- TESS: a second store (its own :Star/:Signal labels), built on first use from data/tess.json.gz
+let tdb = null, tdoc = null, tstorage = "OPFS", topening = null;
+async function openTess() {
+  if (tdb) return;
+  if (topening) return topening;
+  topening = (async () => {
+    post({ type: "progress", label: "tess download", done: 0, total: 1 });
+    const bytes = await (await fetch("./data/tess.json.gz")).arrayBuffer();
+    const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].slice(0, 6).map((b) => b.toString(16).padStart(2, "0")).join("");
+    tdoc = JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+    let d;
+    try { d = await RelateDb.open(`opfs://phantom-tess-${hash}`); } catch (e) { tstorage = "memory"; d = new RelateDb(); }
+    let n = 0;
+    try { n = run(d, "MATCH (g:Signal) RETURN count(g) AS n")[0].n; } catch (e) { /* empty */ }
+    const t0 = performance.now(), built = n !== tdoc.signals.length;
+    if (built) {
+      if (n) d.reset();
+      d.begin();
+      try { loadTess(d, tdoc, (label, done, total) => post({ type: "progress", label, done, total })); d.commit(); }
+      catch (err) { try { d.rollback(); } catch (e) { /* noop */ } throw err; }
+    }
+    tdb = d;
+    post({ type: "progress", label: "tess ready", done: 1, total: 1, built, ms: Math.round(performance.now() - t0), storage: tstorage });
+  })();
+  try { await topening; } finally { topening = null; }
+}
+
+async function tessCheck(m) {
+  await openTess();
+  const t0 = performance.now();
+  const res = m.toi ? vetToi(tdb, tdoc, m.toi) : vetTess(tdb, tdoc, m.args);
+  const ms = performance.now() - t0;
+  const C = tdoc.constants;
+  const around = run(tdb, AROUND, { ra: res.ra, dec: res.dec, radius_m: C.RADIUS * C.M_PER_ARCSEC });
+  const totals = { stars: tdoc.stars.length, signals: tdoc.signals.length };
+  return { res, around, ms: Math.round(ms), totals, storage: tstorage,
+           query: tdoc.neighbours.trim(), constants: C };
+}
+
 const handlers = {
   walk,
+  tess: (m) => tessCheck(m),
   totals: () => totals(),
   vet: (m) => vet(db, m.args),
   vetSignal: (m) => vetSignal(db, m.signalId),
@@ -168,7 +209,7 @@ self.onmessage = async (e) => {
   }
   try {
     const t0 = performance.now();
-    const result = handlers[m.type](m);
+    const result = await handlers[m.type](m);
     post({ type: "result", id: m.id, result, ms: Math.round(performance.now() - t0) });
   } catch (err) {
     post({ type: "result", id: m.id, error: String(err && err.message || err) });

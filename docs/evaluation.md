@@ -8,10 +8,10 @@ Phantom ships on three surfaces: the website (Relate WASM in the browser), the C
 
 | Surface | How it was checked | Result |
 |---|---|---|
-| Science and CLI | `pytest` (unit, verdict guards, evidence report, CLI, MCP parity, Node browser-engine parity) | 33 passed, 0 skipped |
+| Science and CLI | `pytest` (unit, verdict guards, evidence report, CLI, MCP parity, Node browser-engine parity, TESS, TESS browser parity) | 48 passed, 0 skipped |
 | CLI commands in the README | Run one by one | Same verdicts as the bundled reports and the site |
 | MCP server | stdio client: list tools, call each one, send a bad id | 5 tools, all marked read-only; verdicts match; a bad id returns `No signal NOPE-1` |
-| Website | Playwright, `tests/e2e` (29 checks) | 29 passed, about 5 minutes |
+| Website | Playwright, `tests/e2e` (38 checks, 9 of them TESS) | 38 passed, about 6 minutes |
 
 ## What the browser suite checks
 
@@ -48,6 +48,16 @@ The RR Lyrae family view finds 336 echoes, the same count as `phantom family --k
 - All four pages load with no console errors and no failed requests other than Google Fonts.
 
 Screenshots from the run are in `eval/e2e/` (dark, light, around the star, Kepler field, and 375, 768 and 1024 px).
+
+## TESS tab
+
+TESS candidates get a second Relate store in the browser, built once from `web/data/tess.json.gz` (12,288 stars and 16,832 signals: every ExoFOP TOI and the Gaia DR3 eclipsing binaries within 3′ of one), saved in OPFS under a name derived from the file's SHA-256. It uses its own `:Star`/`:Signal` labels, so it never touches the Kepler graph. `web/tess.js` runs the Cypher shipped inside that file and ports the Python verdict rules, including Python's float formatting, so the explanation text matches.
+
+- **Engine parity** (`tests/test_tess_parity.py`, Node + Relate WASM vs `phantom.tess`): 726 inputs, all identical in verdict, explanation, next check and every match field (separation, period ratio, period and timing sigma, residual, needed depth, plausibility). The inputs are every TOI whose verdict is not "no known conflict detected", 400 random TOIs, two position-mode inputs and an unknown TOI.
+- **Browser checks:** six worked TOIs give the CLI's verdict and lead match. TOI-3063.01 and TOI-4870.01 are contamination suspected, TOI-3142.01 an eclipsing binary at this position, TOI-1832.01 the same signal as TOI-4044.01, TOI-3064.01 insufficient evidence (a 1:4 alias) and TOI-700.01 no known conflict. A typed TOI without the `TOI-` prefix works, and its link reproduces the answer. Position mode explains a BTJD given where a full BJD is needed, and a missing Dec. Switching from a TESS answer to a Kepler one restores the graph walk.
+- **The map** shows every star the point index returned within 3′, then zooms to the target's 21″ pixel, where the matching binary sits, with the depth it would need and the depth Gaia measured.
+
+Build time in headless Chromium: 1.7 to 2.0 s. A TOI check takes 25 to 190 ms.
 
 ## Measured in the run
 
