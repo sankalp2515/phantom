@@ -5,7 +5,9 @@
   phantom report --signal KOI-3132.01 --out koi3132-report.md
   phantom family --kic 7198959
   phantom path --kic 2711606 --source 3339563
-  phantom build | eval | independent
+  phantom tess --toi 3063.01          # TESS: is this TOI really from its star? (tess.rl)
+  phantom tess --ra 99.2 --dec -58.0 --period 3.1 --epoch-bjd 2459000.5 --depth 4000 --tmag 11.2
+  phantom build | eval | independent | tess-build
 
 Epochs are BKJD (BJD - 2454833, the Kepler convention) unless --epoch-bjd is used. Depths are in ppm.
 """
@@ -55,6 +57,23 @@ def _print_vet(r):
         for s in r["suspects"][:10]:
             flag = "" if s["plausible"] else "  [physically unlikely]"
             print(f"    {s['signal']:22s} KIC {s['kic']:<9d} {s['mechanism']:12s} {s['sep']:8.0f}\"  {s['direction']}{flag}")
+    print()
+
+
+def _print_tess(r):
+    head = r.get("toi") or f"RA {r['ra']:.5f}, Dec {r['dec']:.5f}"
+    extra = f" (TFOPWG: {r['disposition'] or 'none'})" if r.get("toi") else ""
+    print(f"\n{head}{extra}\nVERDICT: {r['verdict'].upper()}\n  {r['why']}")
+    if r.get("next_check"):
+        print(f"\n  Next check: {r['next_check']}")
+    if r.get("next_transits_bjd"):
+        print("  Next transits (BJD): " + ", ".join(f"{t:.4f}" for t in r["next_transits_bjd"]))
+    if r["matches"]:
+        print(f"\n  Same-clock signals within {r['checked']['radius_arcsec']:.0f}\" ({len(r['matches'])}):")
+        for m in r["matches"][:10]:
+            t = "" if m["tsig"] is None else f", time {m['resid_h']} h ({m['tsig']} sigma)"
+            flag = "" if m["plausible"] else "  [cannot make this dip]"
+            print(f"    {m['signal']:30s} {m['sep']:6.1f}\"  mag {m['mag']}  period x{m['ratio']} ({m['psig']} sigma){t}{flag}")
     print()
 
 
@@ -112,12 +131,40 @@ def main(argv=None):
     p.add_argument("--kic", type=int, required=True)
     p.add_argument("--source", type=int, required=True)
 
+    ts = sub.add_parser("tess", help="TESS: vet a TOI (or any position) against nearby TOIs and Gaia eclipsing binaries")
+    ts.add_argument("--toi", help="a TOI id, e.g. 3063.01")
+    ts.add_argument("--ra", type=float, help="degrees")
+    ts.add_argument("--dec", type=float, help="degrees")
+    ts.add_argument("--period", type=float, help="days")
+    ts.add_argument("--epoch-bjd", type=float, help="transit time, full BJD (TDB)")
+    ts.add_argument("--depth", type=float, help="ppm")
+    ts.add_argument("--tmag", type=float, help="TESS magnitude of the target")
+    ts.add_argument("--tess-db", default=None, help="path to tess.rl")
+    ts.add_argument("--json", action="store_true")
+    sub.add_parser("tess-build", help="rebuild tess.rl from data/tess")
+
     sub.add_parser("build", help="rebuild phantom.rl from data/ephemmatch")
     sub.add_parser("eval", help="culprit recovery vs cone-search baselines")
     sub.add_parser("independent", help="check against NASA dispositions and centroid flags")
     a = ap.parse_args(argv)
 
-    if a.cmd == "build":
+    if a.cmd == "tess-build":
+        from .tess import build as tb
+        print(tb())
+    elif a.cmd == "tess":
+        from . import tess
+        con = tess.connect(a.tess_db or tess.DEFAULT_DB)
+        if a.toi:
+            r = tess.vet_toi(con, a.toi)
+        else:
+            if a.period is None or a.ra is None or a.dec is None:
+                ap.error("tess needs --toi, or --ra, --dec and --period")
+            r = tess.vet(con, a.period, a.epoch_bjd, a.depth / 1e6 if a.depth else None, a.ra, a.dec, a.tmag)
+        if a.json:
+            print(json.dumps(r, indent=1, default=str))
+        else:
+            _print_tess(r)
+    elif a.cmd == "build":
         from .build import build
         print(build(a.db))
     elif a.cmd == "eval":

@@ -1,0 +1,121 @@
+{
+ "open_tois": 5219,
+ "verdicts": {
+  "no known conflict detected": 5139,
+  "conflicting evidence": 2,
+  "same signal as another TOI": 69,
+  "contamination suspected": 6,
+  "insufficient evidence": 2,
+  "eclipsing binary at this position": 1
+ },
+ "flagged": [
+  {
+   "toi": "TOI-3063.01",
+   "tic": 463103749,
+   "disposition": "PC",
+   "source": "Gaia DR3 5258610764422238208",
+   "source_signal": "Gaia DR3 5258610764422238208",
+   "source_kind": "GaiaEB",
+   "source_disposition": "EB",
+   "sep": 4.5,
+   "ratio": 2,
+   "psig": 0.03,
+   "tsig": 0.25,
+   "resid_h": 0.12,
+   "needed_depth": 0.2447,
+   "why": "Gaia DR3 5258610764422238208, a Gaia DR3 eclipsing binary 4\" away (inside the same 21\" TESS pixel), runs on half its period (0.03 sigma) and eclipses at this transit time (0.12 h off, 0.25 sigma over 1370 cycles). It would need a 24% eclipse on its own; its measured eclipse is 26%."
+  },
+  {
+   "toi": "TOI-3143.01",
+   "tic": 384244834,
+   "disposition": "PC",
+   "source": "Gaia DR3 5853391820057551616",
+   "source_signal": "Gaia DR3 5853391820057551616",
+   "source_kind": "GaiaEB",
+   "source_disposition": "EB",
+   "sep": 10.4,
+   "ratio": 1,
+   "psig": 0.05,
+   "tsig": 0.3,
+   "resid_h": 0.07,
+   "needed_depth": 0.1545,
+   "why": "Gaia DR3 5853391820057551616, a Gaia DR3 eclipsing binary 10\" away (inside the same 21\" TESS pixel), runs on the same period (0.05 sigma) and eclipses at this transit time (0.07 h off, 0.3 sigma over 609 cycles). It would need a 15% eclipse on its own; its measured eclipse is 19%."
+  },
+  {
+   "toi": "TOI-3258.01",
+   "tic": 369789627,
+   "disposition": "PC",
+   "source": "Gaia DR3 5190786869949701248",
+   "source_signal": "Gaia DR3 5190786869949701248",
+   "source_kind": "GaiaEB",
+   "source_disposition": "EB",
+   "sep": 5.5,
+   "ratio": 1,
+   "psig": 0.05,
+   "tsig": 0.57,
+   "resid_h": 0.15,
+   "needed_depth": 0.2856,
+   "why": "Gaia DR3 5190786869949701248, a Gaia DR3 eclipsing binary 6\" away (inside the same 21\" TESS pixel), runs on the same period (0.05 sigma) and eclipses at this transit time (0.15 h off, 0.57 sigma over 1580 cycles). It would need a 29% eclipse on its own; its measured eclipse is 27%."
+  },
+  {
+   "toi": "TOI-4870.01",
+   "tic": 446135868,
+   "disposition": "PC",
+   "source": "Gaia DR3 5409588485596696832",
+   "source_signal": "Gaia DR3 5409588485596696832",
+   "source_kind": "GaiaEB",
+   "source_disposition": "EB",
+   "sep": 5.7,
+   "ratio": 1,
+   "psig": 0.03,
+   "tsig": 0.64,
+   "resid_h": 0.46,
+   "needed_depth": 0.0504,
+   "why": "Gaia DR3 5409588485596696832, a Gaia DR3 eclipsing binary 6\" away (inside the same 21\" TESS pixel), runs on the same period (0.03 sigma) and eclipses at this transit time (0.46 h off, 0.64 sigma over 1432 cycles). It would need a 5% eclipse on its own; its measured eclipse is 9%."
+  },
+  {
+   "toi": "TOI-4876.01",
+   "tic": 458300989,
+   "disposition": "PC",
+   "source": "Gaia DR3 5352014650847002368",
+   "source_signal": "Gaia DR3 5352014650847002368",
+   "source_kind": "GaiaEB",
+   "source_disposition": "EB",
+   "sep": 6.6,
+   "ratio": 1,
+   "psig": 0.16,
+   "tsig": 0.78,
+   "resid_h": 1.4,
+   "needed_depth": 0.0736,
+   "why": "Gaia DR3 5352014650847002368, a Gaia DR3 eclipsing binary 7\" away (inside the same 21\" TESS pixel), runs on the same period (0.16 sigma) and eclipses at this transit time (1.4 h off, 0.78 sigma over 461 cycles). It would need a 7% eclipse on its own; its measured eclipse is 11%."
+  },
+  {
+   "toi": "TOI-5008.01",
+   "tic": 150531994,
+   "disposition": "PC",
+   "source": "Gaia DR3 5958084289208324992",
+   "source_signal": "Gaia DR3 5958084289208324992",
+   "source_kind": "GaiaEB",
+   "source_disposition": "EB",
+   "sep": 6.0,
+   "ratio": 1,
+   "psig": 0.4,
+   "tsig": 0.43,
+   "resid_h": 6.12,
+   "needed_depth": 0.1945,
+   "why": "Gaia DR3 5958084289208324992, a Gaia DR3 eclipsing binary 6\" away (inside the same 21\" TESS pixel), runs on the same period (0.4 sigma) and eclipses at this transit time (6.12 h off, 0.43 sigma over 1160 cycles). It would need a 19% eclipse on its own; its measured eclipse is 17%."
+  }
+ ],
+ "control_half_period_shift": {
+  "no known conflict detected": 5214,
+  "conflicting evidence": 4,
+  "same signal as another TOI": 1
+ },
+ "resolved_cases": 15,
+ "resolved_found": 12,
+ "resolved_missed": [
+  "TOI-5055.01",
+  "TOI-635.01",
+  "TOI-638.01"
+ ]
+}

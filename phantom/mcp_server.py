@@ -16,7 +16,7 @@ import relate
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
-from . import report
+from . import report, tess
 from .cli import BJD_TO_INTERNAL, BKJD_TO_INTERNAL, DEFAULT_DB, _inputs
 from .family import detector_path, family
 from .vet import vet, vet_signal
@@ -25,7 +25,8 @@ mcp = FastMCP("phantom", instructions=(
     "Phantom checks whether a Kepler transit-like signal could be light from a different star reaching the "
     "target through the sky, the optics or the detector. Call vet_candidate before reporting any new Kepler "
     "planet candidate. Verdicts are: known signal, contamination suspected, conflicting evidence, insufficient "
-    "evidence, no known conflict detected. Phantom never confirms a planet. Call evidence_report when a person will review the result before follow-up."))
+    "evidence, no known conflict detected. Phantom never confirms a planet. For TESS candidates, call vet_toi: it checks nearby "
+    "TOIs and Gaia DR3 eclipsing binaries for the same period and transit time. Call evidence_report when a person will review the result before follow-up."))
 
 _con = None
 READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
@@ -103,6 +104,34 @@ def evidence_report(signal_id: str | None = None, period_days: float | None = No
                            depth=depth_ppm, ra=ra_deg, dec=dec_deg, kepmag=kepmag, json=False)
     rep = report.build(con(), res, _inputs(args, None), os.environ.get("PHANTOM_DB", DEFAULT_DB))
     return {"report": rep, "markdown": report.markdown(rep)}
+
+
+_tcon = None
+
+
+def tcon():
+    global _tcon
+    if _tcon is None:
+        _tcon = tess.connect()
+    return _tcon
+
+
+@mcp.tool(annotations=READ_ONLY)
+def vet_toi(toi: str | None = None, period_days: float | None = None, epoch_bjd: float | None = None,
+            depth_ppm: float | None = None, ra_deg: float | None = None, dec_deg: float | None = None,
+            tmag: float | None = None) -> dict:
+    """Is this TESS signal really from its star? Give a TOI id (e.g. '3063.01'), or a position (ra_deg, dec_deg),
+    period and ideally the transit epoch (full BJD), depth (ppm) and TESS magnitude. Checks every TOI and Gaia DR3
+    eclipsing binary within 3 arcmin for the same period and transit time, and whether it is bright enough to make
+    the dip. Returns a verdict, the reason, the next check and every same-clock match."""
+    if toi:
+        r = tess.vet_toi(tcon(), toi)
+    else:
+        if period_days is None or ra_deg is None or dec_deg is None:
+            raise ValueError("give toi, or period_days with ra_deg and dec_deg")
+        r = tess.vet(tcon(), period_days, epoch_bjd, depth_ppm / 1e6 if depth_ppm else None, ra_deg, dec_deg, tmag)
+    r["matches"] = r["matches"][:8]
+    return r
 
 
 def main():

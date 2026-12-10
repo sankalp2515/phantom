@@ -2,7 +2,9 @@
 
 [![ci](https://github.com/sankalp2515/phantom/actions/workflows/ci.yml/badge.svg)](https://github.com/sankalp2515/phantom/actions/workflows/ci.yml) ![Relate 1.6.0](https://img.shields.io/badge/Relate-1.6.0-0a7) ![no API key](https://img.shields.io/badge/API%20key-not%20needed-555)
 
-**Is that dip really from your star?** Phantom checks a Kepler planet candidate for light from another star. It names the star whose light most likely made the dip and shows the physical route it took: across the sky, through the telescope's optics, or along a CCD column. The routes are walks over a Relate graph of the Kepler detector.
+**Is that dip really from your star?** Phantom checks a Kepler or TESS planet candidate for light from another star. It names the star whose light most likely made the dip and shows the physical route it took: across the sky, through the telescope's optics, or along a CCD column. The routes are walks over a Relate graph of the Kepler detector.
+
+**New, on live TESS candidates:** checking all 5,219 open TESS Objects of Interest, Phantom finds **six with a known Gaia DR3 eclipsing binary inside the same 21″ pixel** that matches the period, the transit times and the depth, and a seventh whose own star is a Gaia eclipsing binary at twice its period. Four of the six have no follow-up light curves recorded on ExoFOP. Moving each transit time by half a period gives zero such matches. Details: [docs/tess.md](docs/tess.md).
 
 ## Try it
 
@@ -29,6 +31,20 @@ VERDICT: CONTAMINATION SUSPECTED
 
   Suspected source: KIC 9541127 (KEB-009541127-pri, Kp 12.56), 132" away
   Route: Direct-PRF: its light spreads across the sky onto your star
+```
+
+**TESS candidates** (a second single-file store, `tess.rl`, in the repo):
+
+```bash
+phantom tess --toi 3063.01
+```
+
+```
+TOI-3063.01 (TFOPWG: PC)
+VERDICT: CONTAMINATION SUSPECTED
+  Gaia DR3 5258610764422238208, a Gaia DR3 eclipsing binary 4" away (inside the same 21" TESS pixel), runs on half
+  its period (0.03 sigma) and eclipses at this transit time (0.12 h off, 0.25 sigma over 1370 cycles). It would need
+  a 24% eclipse on its own; its measured eclipse is 26%.
 ```
 
 ## Use case
@@ -147,7 +163,7 @@ Run `npm --prefix web ci` before pytest to include the Node-based browser/CLI pa
 } }
 ```
 
-Phantom's tools are `vet_candidate`, `vet_known_signal`, `explain_route`, `find_family` and `evidence_report`, all read-only. `phantom-cypher` is Relate's own server for free-form read-only Cypher over the same file.
+Phantom's tools are `vet_candidate`, `vet_known_signal`, `explain_route`, `find_family`, `evidence_report` and `vet_toi` (TESS), all read-only. `phantom-cypher` is Relate's own server for free-form read-only Cypher over the same file.
 
 See the [verified live agent demo](docs/agent-demo.md) for an absolute-path MCP setup and a prompt that lets the agent discover the likely source.
 
