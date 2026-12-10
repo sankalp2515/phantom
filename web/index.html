@@ -114,8 +114,8 @@
       </div>
       <div>
         <div class="head">
-          <h2 id="case-h"><span style="white-space:nowrap">KOI-3132.01</span> copies a binary 132″ away.</h2>
-          <p>NASA still lists it as a planet candidate. Phantom matched its period to an eclipsing binary, and the pixels agree: the candidate follows the binary's whole light curve, not only one dip.</p>
+          <h2 id="case-h"><span style="white-space:nowrap">KOI-3132.01</span> most likely copies a binary 132″ away.</h2>
+          <p>NASA still lists it as a planet candidate. Phantom matched its period to an eclipsing binary, and the light curve follows the binary's, not only in the dip. Our analysis, not a NASA disposition.</p>
         </div>
         <dl class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
           <div class="stat"><dt class="sr">Fit with the binary's curve</dt><dd class="v num" style="margin:0">25.6 <small>χ²</small></dd><p>with the binary's curve, against 106.9 for a planet</p></div>
@@ -191,7 +191,7 @@
             <div class="answer" data-answer hidden>
               <section class="evidence" data-evidence hidden aria-label="Evidence report"></section>
               <div class="answer-grid"><div data-route></div><div data-suspects></div></div>
-              <details class="cypher"><summary>The Cypher behind this answer</summary>
+              <details class="cypher" open><summary>The Cypher Relate ran for this answer</summary>
                 <div class="code"><pre data-cypher></pre></div>
                 <button class="btn sm" type="button" data-profile-btn>Profile this query</button>
                 <pre data-profile hidden></pre>
@@ -256,7 +256,7 @@ WHERE abs(ps.period * round(plong / pshort) - plong)
       <div>
         <div class="head">
           <h2 id="agents-h">An agent checks before it announces.</h2>
-          <p>Give an AI agent Phantom's MCP server and it vets a signal in two read-only calls, then names the next check. This is the verified run from 10 December 2026.</p>
+          <p>Give an AI agent Phantom's MCP server and it vets a signal in two read-only calls, then names the next check. Recorded from a real run on 10 December 2026; the signal ID was the only case input.</p>
         </div>
         <div class="panel code">
           <div class="bar-top"><span>mcp config</span><button class="copy" type="button" data-copy="#mcp-cfg">Copy</button></div>
@@ -267,7 +267,7 @@ WHERE abs(ps.period * round(plong / pshort) - plong)
         </div>
       </div>
       <div class="panel chat" data-agent>
-        <div class="app-top"><span>agent session · read-only tools</span><button class="pause" type="button" aria-label="Pause the agent transcript" style="position:static;min-height:32px">Pause</button></div>
+        <div class="app-top"><span>Recorded MCP run · 10 Dec 2026 · read-only tools</span><button class="pause" type="button" aria-label="Pause the agent transcript" style="position:static;min-height:32px">Pause</button></div>
         <div class="log" aria-live="off"></div>
       </div>
     </div>

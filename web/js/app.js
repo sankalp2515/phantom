@@ -20,11 +20,13 @@ const MECH = {
 };
 // `report` names the file `phantom report` wrote for exactly these inputs (web/data/reports/)
 const EXAMPLES = {
-  koi3132: { mode: "known", f: { signal: "KOI-3132.01" }, report: "koi3132" },
+  koi3132: { mode: "known", f: { signal: "KOI-3132.01" }, report: "koi3132",
+    evidence: { href: "case.html", label: "Archival evidence: the light curves, pixels and NASA's records for KOI-3132.01" } },
   column: { mode: "known", f: { signal: "002711606-01" }, report: "column" },
   astra: { mode: "new", f: { kic: 5689121, period: 13.769448, epoch: 797.245431, depth: 2348, ra: 285.907827, dec: 40.941988, kepmag: 16.332 }, report: "astra" },
   outfield: { mode: "new", f: { period: 7, ra: 10, dec: -30 }, report: "outfield" },
-  periodonly: { mode: "new", f: { kic: 9541295, period: 0.536650319 }, report: "periodonly" },
+  periodonly: { mode: "new", f: { kic: 9541295, period: 0.536650319 }, report: "periodonly",
+    evidence: { href: "case.html", label: "Archival evidence for this source: the KOI-3132.01 case" } },
   rrlyr: { mode: "family", f: { source: 7198959 } },
   kepler10: { mode: "known", f: { signal: "KOI-72.01" }, report: "kepler10" },
 };
@@ -52,6 +54,8 @@ export function mountApp(root, { autostart = true } = {}) {
     if (worker) return;
     readyState = "loading";
     root.classList.add("loading");
+    $("[data-status]").textContent = "Starting Relate (WebAssembly)";
+    $("[data-step]").textContent = "Starting Relate…";
     worker = new Worker(new URL("../worker.js", import.meta.url), { type: "module" });
     worker.onmessage = (e) => {
       const m = e.data;
@@ -66,8 +70,15 @@ export function mountApp(root, { autostart = true } = {}) {
   }
 
   function progress(m) {
+    if (m.label === "download") {
+      const mb = (x) => (x / 1048576).toFixed(1);
+      $("[data-bar]").style.transform = `scaleX(${(0.15 * (m.total ? m.done / m.total : 0.5)).toFixed(3)})`;
+      $("[data-step]").textContent = m.total ? `Downloading the graph snapshot: ${mb(m.done)} of ${mb(m.total)} MB` : `Downloading the graph snapshot: ${mb(m.done)} MB`;
+      $("[data-status]").textContent = "Building Kepler's detector graph in this browser";
+      return;
+    }
     const i = STAGES.indexOf(m.label);
-    const frac = i < 0 ? 0.02 : (i + m.done / m.total) / STAGES.length;
+    const frac = i < 0 ? 0.15 : 0.15 + 0.85 * (i + m.done / m.total) / STAGES.length;
     $("[data-bar]").style.transform = `scaleX(${frac.toFixed(3)})`;
     if (STAGE_WORDS[m.label]) $("[data-step]").textContent = `${fmt.format(m.done)} of ${fmt.format(m.total)} ${STAGE_WORDS[m.label]}`;
   }
@@ -280,7 +291,7 @@ export function mountApp(root, { autostart = true } = {}) {
 
   async function showEvidence(r, located) {
     const box = $("[data-evidence]");
-    const rep = example?.report ? await loadReport(example.report).catch(() => null) : null;
+    const rep = example?.report ? await loadReport(example.report).then((x) => ({ ...x, evidence: example.evidence })).catch(() => null) : null;
     const cov = coverage(r.target), top = topSource(r);
     const at = top && located.find((s) => s.kic === top.kic);
     const pa = at ? bearing(r.target.ra, r.target.dec, at.ra, at.dec) : null;

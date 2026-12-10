@@ -577,3 +577,4 @@ main > section > .wrap, .roll .stage > .wrap { min-width: 0; }
 .cmd-line code { flex: 1; font-size: 12px; overflow-x: auto; white-space: nowrap; color: var(--ink); }
 @media (max-width: 1024px) { .ev-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .covs { grid-template-columns: repeat(2, 1fr); } }
+.ev-link { margin-top: 12px; font-size: 14px; }

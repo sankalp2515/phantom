@@ -184,10 +184,22 @@ export function suspects(db, t, period, epoch, depth, exclude = null) {
   return out;
 }
 
+// DR25 epoch residual (sigma) between the input and a signal already catalogued on the same star (vet.py own_epoch_sigma)
+export function ownEpochSigma(own, period, epoch) {
+  if (epoch === null || epoch === undefined || own.epoch === null || own.epoch === undefined) return null;
+  const pshort = Math.min(period, own.period), dt = own.epoch - epoch;
+  return Math.abs(dt - pyRound(dt / pshort) * pshort) / (Math.SQRT2 * P.TF1 * pshort ** P.TF2);
+}
+
 export function verdict(t, sus, period, epoch, ownExclude = null) {
   const own = t.own.filter((s) => s.id !== ownExclude && s.period && pyRound(s.period / period) === 1
     && Math.abs(s.period / period - 1) < 1e-3);
   const known = own.length ? ` (KIC ${t.kic} already lists ${own[0].id} at this period.)` : "";
+  // "known signal" needs the transit time to match too; a period alone is only a lead
+  const ownT = own.map((s) => [s, ownEpochSigma(s, period, epoch)]);
+  const sameEvent = ownT.filter(([, x]) => x !== null && x < P.T_SIGMA).map(([s]) => s);
+  const shifted = ownT.filter(([, x]) => x !== null && x >= P.T_SIGMA);
+  const noEpoch = epoch === null || epoch === undefined;
   const src = sus.filter((s) => (s.direction === "source" || s.direction === "unknown") && s.plausible);
   if (src.length) {
     const s = src[0];
@@ -202,16 +214,22 @@ export function verdict(t, sus, period, epoch, ownExclude = null) {
   if (!t.positions || !t.positions.length) {
     return ["insufficient evidence", "No detector positions are available for this target. The catalogue screen cannot rule out detector-mediated contamination."];
   }
-  if (own.length) return ["known signal", `No contaminating source found; KIC ${t.kic} already lists ${own[0].id} at this period.`];
+  if (sameEvent.length) return ["known signal", `No contaminating source found; KIC ${t.kic} already lists ${sameEvent[0].id} at this period and transit time.`];
+  if (own.length && noEpoch) {
+    return ["insufficient evidence", `Period matches ${own[0].id}, already catalogued on KIC ${t.kic}; an epoch is needed to tell whether this is the same event.`];
+  }
+  const note = shifted.length
+    ? ` KIC ${t.kic} lists ${shifted[0][0].id} at this period, but the transit times differ by ${shifted[0][1].toFixed(1)} sigma (DR25 limit 5), so this is not that event.`
+    : "";
   if (sus.length) {
     const s = sus[0];
-    if (s.direction === "echo") return ["no known conflict detected", `This signal is deeper than its matches; it is the likely source of ${sus.length} echo(es), e.g. ${s.signal}.`];
-    return ["conflicting evidence", `Matches ${s.signal} on KIC ${s.kic} via ${s.mechanism}, but the depths make that source physically unlikely.`];
+    if (s.direction === "echo") return ["no known conflict detected", `This signal is deeper than its matches; it is the likely source of ${sus.length} echo(es), e.g. ${s.signal}.${note}`];
+    return ["conflicting evidence", `Matches ${s.signal} on KIC ${s.kic} via ${s.mechanism}, but the depths make that source physically unlikely.${note}`];
   }
   if (epoch === null || epoch === undefined) {
     return ["no known conflict detected", "No catalogued signal on any star that can reach this one shares its period (period-only check; add an epoch to make it stricter)."];
   }
-  return ["no known conflict detected", "No signal on any star that can reach this one matches its period and epoch."];
+  return ["no known conflict detected", "No signal on any star that can reach this one matches its period and epoch." + note];
 }
 
 export function vet(db, { kic = null, period, epoch = null, depth = null, exclude = null, ra = null, dec = null, kepmag = null }) {

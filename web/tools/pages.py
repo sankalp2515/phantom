@@ -48,8 +48,8 @@ APP_BODY = f"""  <section class="work" aria-labelledby="h1">
 
 CASE_BODY = """  <section class="page-head" aria-labelledby="h1">
     <div class="wrap" data-enter>
-      <h1 id="h1"><span style="white-space:nowrap">KOI-3132.01</span> is a planet candidate. Its dip is a binary's.</h1>
-      <p class="lede">NASA still lists KOI-3132.01 (KIC 9541295) as a candidate. Phantom matched its period and transit time to the eclipsing binary KIC 9541127, 132″ away. The Kepler pixels agree.</p>
+      <h1 id="h1"><span style="white-space:nowrap">KOI-3132.01</span> is a planet candidate. Its dip most likely belongs to a binary.</h1>
+      <p class="lede">NASA still lists KOI-3132.01 (KIC 9541295) as a candidate. Phantom matched its period and transit time to the eclipsing binary KIC 9541127, 132″ away, and the archival light curves agree. This is our analysis of public data, not a NASA disposition; difference images have not been rebuilt.</p>
       <div class="actions" style="margin-top:32px">
         <a class="btn primary" href="app.html?ex=koi3132">Run this check in Phantom <span class="arr" aria-hidden="true">→</span></a>
         <a class="btn" href="https://github.com/sankalp2515/phantom/blob/main/docs/koi3132.md">Read the analysis notes</a>
@@ -220,8 +220,8 @@ find_family(source_kic, limit = 50)</pre></div>
 page("app.html", "Phantom: check a Kepler candidate for contamination",
      "Check a Kepler planet candidate for light from another star, in your browser. Relate WASM, no server, no key.",
      "app.html", APP_BODY, "app-page.js")
-page("case.html", "KOI-3132.01: a Kepler candidate whose dip belongs to a binary 132\" away",
-     "NASA lists KOI-3132.01 as a planet candidate. Phantom matched it to the eclipsing binary KIC 9541127, and the light curves agree.",
+page("case.html", "KOI-3132.01: a Kepler candidate whose dip most likely belongs to a binary 132\" away",
+     "NASA lists KOI-3132.01 as a planet candidate. Phantom matched it to the eclipsing binary KIC 9541127 and the archival light curves agree. Our analysis, not a NASA disposition.",
      "case.html", CASE_BODY, "case-page.js")
 page("method.html", "Phantom: method, evaluation and limits",
      "How Phantom models the Kepler detector as a Relate graph, the Cypher it runs, and how it compares with 1,859 published attributions.",

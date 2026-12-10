@@ -41,14 +41,14 @@ export function nextChecks(r, top, cov, pa) {
   if (v === "contamination suspected" && top) {
     const name = `KIC ${top.kic}`;
     if (top.mechanism === "Direct-PRF") return [
-      `Measure the in-transit centroid shift or difference image in the target pixel files. If ${name} is the source, the in-transit light moves toward it: position angle ${pa} deg, ${top.sep.toFixed(0)}" away.`,
+      `Reconstruct in-transit difference images from the target pixel files (or measure the centroid shift). If ${name} is the source, the in-transit light moves toward it: position angle ${pa} deg, ${top.sep.toFixed(0)}" away.`,
       `Fold ${name}'s light curve on the candidate's period and epoch; check whether the candidate's dip is a scaled copy of its eclipse, including any out-of-eclipse variation.`,
       "Only if both checks fail to implicate it: proceed to follow-up of the target itself."];
     if (top.mechanism === "Col-Anomaly" || top.mechanism === "Cross-Talk") {
       const shared = [...new Set(top.routes.filter((x) => x.via === "column").map((x) => x.season))].sort();
       const seasons = shared.join(", ");
       const checks = [
-        `${name} is ${top.sep.toFixed(0)}" away, outside the target's aperture, so a centroid shift will not point at it. Look instead in the target pixel files for the dip lying along the shared detector column (seasons ${seasons}) rather than centred on the target.`,
+        `Check the target pixels at ${name}'s eclipse times. It is ${top.sep.toFixed(0)}" away, outside the target's aperture, so a centroid shift will not point at it; look for the dip lying along the shared detector column (seasons ${seasons}) rather than centred on the target.`,
         `Fold ${name}'s light curve on the candidate's period and epoch and compare eclipse shape and duration with the candidate's dip.`];
       checks.push(shared.length < cov.filter((c) => c.status !== "none").length
         ? `Compare the dip depth season by season: a detector echo should appear only in the seasons where the stars share a column (${seasons}).`
@@ -61,6 +61,8 @@ export function nextChecks(r, top, cov, pa) {
     "Phantom has no Kepler detector position for this star, so detector routes were not tested (sky and optics routes were). Confirm the star was on Kepler's silicon (coordinates, Kepler field). For a TESS target, Phantom does not apply: use pixel-level source localisation and a nearby-star check instead."];
   if (v === "insufficient evidence" && top) return [
     `Supply the transit epoch. The period alone matches ${top.signal} on KIC ${top.kic} via ${ROUTE_PHRASE[top.mechanism] || top.mechanism}; the epoch decides whether it is the source.`];
+  if (v === "insufficient evidence" && r.why.includes("already catalogued on KIC")) return [
+    "Supply the transit epoch. The period matches a signal already catalogued on this star; the epoch decides whether this is that event or a new one at the same period."];
   if (v === "conflicting evidence") return [
     "A matching signal exists on a star that can reach this one, but the depths make it an unlikely source. Check both catalogued depths (dilution, mis-assigned depth), then run a centroid or difference-image test before follow-up."];
   if (v === "known signal") return ["This period is already catalogued on the same star. Compare your fit with that catalogue entry before treating it as new."];
@@ -94,7 +96,8 @@ export function renderEvidence(box, { rep, live }) {
   const cov = j ? j.coverage.seasons : live.cov;
   const routes = j ? j.coverage.routes_checked : null;
   const detectorLine = routes?.find((x) => x.startsWith("detector")) || (cov.every((c) => c.status === "none") ? "detector: not tested (no position in any season)" : null);
-  let html = `<div class="ev-next"><h3>Next check before you commit telescope time</h3><ol>${checks.map((c) => `<li>${esc(c)}</li>`).join("")}</ol></div>
+  let html = `<div class="ev-next"><h3>Next check before you commit telescope time</h3><ol>${checks.map((c) => `<li>${esc(c)}</li>`).join("")}</ol>
+    ${rep?.evidence ? `<p class="ev-link"><a class="line" href="${rep.evidence.href}">${esc(rep.evidence.label)}</a></p>` : ""}</div>
     <div class="ev-grid">
       <div><h3>Coverage</h3><ul class="covs">${seasonCells(cov)}</ul>${detectorLine && detectorLine.includes("not tested") ? `<p class="note mono">${esc(detectorLine)}</p>` : ""}</div>`;
   if (j) {

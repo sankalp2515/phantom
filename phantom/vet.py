@@ -175,10 +175,24 @@ def suspects(con, target: dict, period: float, epoch: float | None, depth: float
     return out
 
 
+def own_epoch_sigma(own: dict, period: float, epoch) -> float | None:
+    """DR25 epoch residual (sigma) between the input and a signal already catalogued on the same star.
+    None when either epoch is missing."""
+    if epoch is None or own.get("epoch") is None:
+        return None
+    pshort = min(period, own["period"])
+    dt = own["epoch"] - epoch
+    return abs(dt - round(dt / pshort) * pshort) / (math.sqrt(2.0) * ph.TF1 * pshort ** ph.TF2)
+
+
 def verdict(target: dict, sus: list[Suspect], period: float, epoch, own_exclude=None) -> tuple[str, str]:
     own = [s for s in target["own"] if s["id"] != own_exclude and s["period"]
            and round(s["period"] / period) == 1 and abs(s["period"] / period - 1) < 1e-3]
     known = f" (KIC {target['kic']} already lists {own[0]['id']} at this period.)" if own else ""
+    # "known signal" needs the transit time to match too; a period alone is only a lead
+    own_t = [(s, own_epoch_sigma(s, period, epoch)) for s in own]
+    same_event = [s for s, t in own_t if t is not None and t < ph.T_SIGMA]
+    shifted = [(s, t) for s, t in own_t if t is not None and t >= ph.T_SIGMA]
     src = [s for s in sus if s.direction in ("source", "unknown") and s.plausible]
     if src:
         s = src[0]
@@ -193,20 +207,29 @@ def verdict(target: dict, sus: list[Suspect], period: float, epoch, own_exclude=
         return ("insufficient evidence",
                 "No detector positions are available for this target. The catalogue screen cannot rule out "
                 "detector-mediated contamination.")
-    if own:
-        return "known signal", f"No contaminating source found; KIC {target['kic']} already lists {own[0]['id']} at this period."
+    if same_event:
+        return "known signal", f"No contaminating source found; KIC {target['kic']} already lists {same_event[0]['id']} at this period and transit time."
+    if own and epoch is None:
+        return ("insufficient evidence",
+                f"Period matches {own[0]['id']}, already catalogued on KIC {target['kic']}; an epoch is needed to tell "
+                "whether this is the same event.")
+    note = ""
+    if shifted:
+        s0, t0 = shifted[0]
+        note = (f" KIC {target['kic']} lists {s0['id']} at this period, but the transit times differ by {t0:.1f} sigma "
+                f"(DR25 limit 5), so this is not that event.")
     if sus:
         s = sus[0]
         if s.direction == "echo":
             return ("no known conflict detected",
-                    f"This signal is deeper than its matches; it is the likely source of {len(sus)} echo(es), e.g. {s.signal}.")
+                    f"This signal is deeper than its matches; it is the likely source of {len(sus)} echo(es), e.g. {s.signal}.{note}")
         return ("conflicting evidence",
-                f"Matches {s.signal} on KIC {s.kic} via {s.mechanism}, but the depths make that source physically unlikely.")
+                f"Matches {s.signal} on KIC {s.kic} via {s.mechanism}, but the depths make that source physically unlikely.{note}")
     if epoch is None:
         return ("no known conflict detected",
                 "No catalogued signal on any star that can reach this one shares its period (period-only check; "
                 "add an epoch to make it stricter).")
-    return "no known conflict detected", "No signal on any star that can reach this one matches its period and epoch."
+    return "no known conflict detected", "No signal on any star that can reach this one matches its period and epoch." + note
 
 
 def validate(period, epoch=None, depth=None, ra=None, dec=None, kepmag=None):

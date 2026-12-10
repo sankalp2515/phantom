@@ -196,8 +196,8 @@ def _next_checks(res: dict, top: dict | None, coverage: list[dict], bearing: int
     if v == "contamination suspected" and top is not None:
         name = f"KIC {top['kic']}"
         if top["mechanism"] == "Direct-PRF":
-            return [f"Measure the in-transit centroid shift or difference image in the target pixel files. If {name} "
-                    f"is the source, the in-transit light moves toward it: position angle {bearing} deg, "
+            return [f"Reconstruct in-transit difference images from the target pixel files (or measure the centroid "
+                    f"shift). If {name} is the source, the in-transit light moves toward it: position angle {bearing} deg, "
                     f"{top['sep']:.0f}\" away.",
                     f"Fold {name}'s light curve on the candidate's period and epoch; check whether the candidate's "
                     "dip is a scaled copy of its eclipse, including any out-of-eclipse variation.",
@@ -205,9 +205,9 @@ def _next_checks(res: dict, top: dict | None, coverage: list[dict], bearing: int
         if top["mechanism"] in ("Col-Anomaly", "Cross-Talk"):
             shared = sorted({r["season"] for r in top["routes"] if r["via"] == "column"})
             seasons = ", ".join(str(s) for s in shared)
-            checks = [f"{name} is {top['sep']:.0f}\" away, outside the target's aperture, so a centroid shift will "
-                      "not point at it. Look instead in the target pixel files for the dip lying along the shared "
-                      f"detector column (seasons {seasons}) rather than centred on the target.",
+            checks = [f"Check the target pixels at {name}'s eclipse times. It is {top['sep']:.0f}\" away, outside the "
+                      "target's aperture, so a centroid shift will not point at it; look for the dip lying along the "
+                      f"shared detector column (seasons {seasons}) rather than centred on the target.",
                       f"Fold {name}'s light curve on the candidate's period and epoch and compare eclipse shape and "
                       "duration with the candidate's dip."]
             if len(shared) < len([c for c in coverage if c["status"] != "none"]):
@@ -226,6 +226,9 @@ def _next_checks(res: dict, top: dict | None, coverage: list[dict], bearing: int
     if v == "insufficient evidence" and top is not None:
         return [f"Supply the transit epoch. The period alone matches {top['signal']} on KIC {top['kic']} via "
                 f"{ROUTE_PHRASE.get(top['mechanism'], top['mechanism'])}; the epoch decides whether it is the source."]
+    if v == "insufficient evidence" and "already catalogued on KIC" in res["why"]:
+        return ["Supply the transit epoch. The period matches a signal already catalogued on this star; the epoch "
+                "decides whether this is that event or a new one at the same period."]
     if v == "conflicting evidence":
         return ["A matching signal exists on a star that can reach this one, but the depths make it an unlikely "
                 "source. Check both catalogued depths (dilution, mis-assigned depth), then run a centroid or "

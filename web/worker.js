@@ -11,7 +11,16 @@ const post = (msg) => self.postMessage(msg);
 
 async function fetchSnapshot() {
   const res = await fetch("./data/graph.json.gz");
-  const stream = res.body.pipeThrough(new DecompressionStream("gzip"));
+  const total = Number(res.headers.get("content-length")) || 0;
+  let done = 0, last = 0;
+  const counted = res.body.pipeThrough(new TransformStream({
+    transform(chunk, ctl) {
+      done += chunk.byteLength;
+      if (done - last > 65536 || done === total) { last = done; post({ type: "progress", label: "download", done, total }); }
+      ctl.enqueue(chunk);
+    },
+  }));
+  const stream = counted.pipeThrough(new DecompressionStream("gzip"));
   return JSON.parse(await new Response(stream).text());
 }
 
