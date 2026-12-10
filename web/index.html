@@ -168,7 +168,10 @@
             <div class="examples">
               <p>WORKED EXAMPLES</p>
               <button type="button" data-ex="koi3132" aria-pressed="false"><b>KOI-3132.01</b>Still listed as a planet candidate</button>
+              <button type="button" data-ex="astra" aria-pressed="false"><b>KIC 5689121</b>An AI-found candidate, Kepler-169 e ruled out</button>
               <button type="button" data-ex="column" aria-pressed="false"><b>A dip from 1,990″ away</b>Carried down a detector column</button>
+              <button type="button" data-ex="periodonly" aria-pressed="false"><b>Period, no epoch</b>A match that needs the transit time</button>
+              <button type="button" data-ex="outfield" aria-pressed="false"><b>Outside Kepler's field</b>Detector routes cannot be tested</button>
               <button type="button" data-ex="rrlyr" aria-pressed="false"><b>RR Lyrae</b>One bright star, many echoes</button>
               <button type="button" data-ex="kepler10" aria-pressed="false"><b>Kepler-10 b</b>A confirmed planet</button>
             </div>
@@ -186,6 +189,7 @@
               </div>
             </div>
             <div class="answer" data-answer hidden>
+              <section class="evidence" data-evidence hidden aria-label="Evidence report"></section>
               <div class="answer-grid"><div data-route></div><div data-suspects></div></div>
               <details class="cypher"><summary>The Cypher behind this answer</summary>
                 <div class="code"><pre data-cypher></pre></div>

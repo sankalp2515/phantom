@@ -7,11 +7,14 @@ export async function mountWord(cv) {
   const pts = [];
   for (let i = 0, o = 4; i < n; i++, o += 5) pts.push([dv.getInt16(o, true) / 1000, dv.getInt16(o + 2, true) / 1000, dv.getUint8(o + 4) / 10]);
   await document.fonts.load('900 200px "Archivo"').catch(() => {});
-  let t = reduced ? 1 : 0, raf = 0;
+  let t = reduced ? 1 : 0, raf = 0, t0 = 0;
+  let S = fit(cv), K = null;
+  const colours = () => { K = { star: css("--star"), line: css("--line-2"), bg2: css("--bg-2") }; };
+  colours();
 
   function draw() {
-    const { g, w, h } = fit(cv);
-    const ink = css("--ink"), star = css("--star"), line = css("--line-2");
+    const { g, w, h } = S;
+    const { star, line } = K;
     g.clearRect(0, 0, w, h);
     let size = h * 0.98;
     g.font = `900 ${size}px Archivo`;
@@ -29,7 +32,7 @@ export async function mountWord(cv) {
     g.fillStyle = "#000";
     g.fillText("PHANTOM", 0, base);
     g.globalCompositeOperation = "source-in";
-    g.fillStyle = css("--bg-2");
+    g.fillStyle = K.bg2;
     g.fillRect(0, 0, w, h);
     g.globalCompositeOperation = "source-atop";
     const sx = w / 16.5, sy = h / 4.2, e = 1 - (1 - t) ** 3;
@@ -43,10 +46,9 @@ export async function mountWord(cv) {
     g.restore();
     g.lineWidth = 1.2; g.strokeStyle = line;
     g.strokeText("PHANTOM", 0, base);
-    void ink;
   }
-  const tick = () => { t = Math.min(1, t + 1 / 80); draw(); raf = t < 1 ? requestAnimationFrame(tick) : 0; };
-  near(cv, () => (reduced ? draw() : (raf = requestAnimationFrame(tick))), "0px");
-  new ResizeObserver(() => { if (!raf && t > 0) draw(); }).observe(cv);
-  addEventListener("themechange", () => { if (!raf) draw(); });
+  const tick = (now) => { t = Math.min(1, (now - t0) / 1300); draw(); raf = t < 1 ? requestAnimationFrame(tick) : 0; };
+  near(cv, () => { if (reduced) return draw(); t0 = performance.now(); raf = requestAnimationFrame(tick); }, "0px");
+  new ResizeObserver(() => { S = fit(cv); if (!raf && t > 0) draw(); }).observe(cv);
+  addEventListener("themechange", () => { colours(); if (!raf && t > 0) draw(); });
 }

@@ -28,7 +28,11 @@ export async function mountSky(cv) {
   let w = 0, h = 0, g, base = document.createElement("canvas"), scale = 1, cx = 0, cy = 0;
   const ZOOM = 16;
   const lens = { x: 0, y: 0, tx: 0, ty: 0, r: 120, follow: false };
-  let enterT = reduced ? 1 : 0, running = false, visible = true, raf = 0;
+  let enterT = reduced ? 1 : 0, running = false, visible = true, raf = 0, tStart = 0, tPrev = 0;
+  // colours are read on theme change, never inside a frame
+  let K = null;
+  const colours = () => { K = { star: css("--star"), ink: css("--ink"), ink3: css("--ink-3"), src: css("--src"), bg2: css("--bg-2"), mono: css("--f-mono") }; };
+  colours();
 
   const toPx = (x, y) => [cx + x * scale, cy - y * scale];
   const toSky = (px, py) => [(px - cx) / scale, (cy - py) / scale];
@@ -50,7 +54,7 @@ export async function mountSky(cv) {
     base.width = Math.round(w * d); base.height = Math.round(h * d);
     const b = base.getContext("2d");
     b.setTransform(d, 0, 0, d, 0, 0);
-    const star = css("--star");
+    const star = K.star;
     for (let i = 0; i < n; i++) {
       const [x, y] = toPx(X[i], Y[i]);
       if (x < -2 || y < -2 || x > w + 2 || y > h + 2) continue;
@@ -61,18 +65,21 @@ export async function mountSky(cv) {
     }
   }
 
-  function frame() {
+  function frame(now) {
     raf = 0;
+    if (!tStart) tStart = tPrev = now;
+    const dt = Math.min(64, now - tPrev); tPrev = now;
     g.clearRect(0, 0, w, h);
     // entrance: the plate develops once, brightest stars first
-    if (enterT < 1) { enterT = Math.min(1, enterT + 1 / 70); }
+    if (enterT < 1) enterT = Math.min(1, (now - tStart) / 1200);
     const e = 1 - (1 - enterT) ** 3;
     g.globalAlpha = e;
     g.drawImage(base, 0, 0, w, h);
     g.globalAlpha = 1;
     // the loupe glides (critically damped feel)
-    lens.x += (lens.tx - lens.x) * 0.14;
-    lens.y += (lens.ty - lens.y) * 0.14;
+    const k = 1 - Math.pow(1 - 0.14, dt / 16.67);   // same glide at any frame rate
+    lens.x += (lens.tx - lens.x) * k;
+    lens.y += (lens.ty - lens.y) * k;
     if (e > 0.4) drawLens(Math.min(1, (e - 0.4) / 0.6));
     const moving = Math.abs(lens.tx - lens.x) > 0.3 || Math.abs(lens.ty - lens.y) > 0.3 || enterT < 1;
     if (moving && visible) raf = requestAnimationFrame(frame);
@@ -82,14 +89,14 @@ export async function mountSky(cv) {
 
   function drawLens(alpha) {
     const { x: lx, y: ly, r } = lens;
-    const star = css("--star"), ink = css("--ink"), sky = css("--r-sky"), src = css("--src"), bg = css("--bg");
+    const { star, ink, src } = K;
     const [sx0, sy0] = toSky(lx, ly);
     const zs = scale * ZOOM;
     const Z = (px, py) => [lx + (px - sx0) * zs, ly - (py - sy0) * zs];
     g.save();
     g.globalAlpha = alpha;
     g.beginPath(); g.arc(lx, ly, r, 0, Math.PI * 2);
-    g.fillStyle = css("--bg-2"); g.fill();
+    g.fillStyle = K.bg2; g.fill();
     g.clip();
     const span = r / zs + 0.3;
     const bx0 = Math.floor((sx0 - span) / B), bx1 = Math.floor((sx0 + span) / B);
@@ -122,7 +129,7 @@ export async function mountSky(cv) {
       g.fillStyle = src; g.beginPath(); g.arc(bx, by, 5, 0, Math.PI * 2); g.fill();
       g.strokeStyle = ink; g.lineWidth = 1.6;
       g.beginPath(); g.arc(tx, ty, 8, 0, Math.PI * 2); g.stroke();
-      g.font = `500 11px ${css("--f-mono")}`; g.fillStyle = ink;
+      g.font = `500 11px ${K.mono}`; g.fillStyle = ink;
       g.fillText("KOI-3132.01", tx + 13, ty + 4);
       g.fillStyle = src; g.fillText("KIC 9541127", bx + 10, by + 18);
     }
@@ -138,10 +145,9 @@ export async function mountSky(cv) {
       g.lineTo(lx + Math.cos(a) * (r + 8), ly + Math.sin(a) * (r + 8));
     }
     g.stroke();
-    g.font = `500 11px ${css("--f-mono")}`; g.fillStyle = css("--ink-3");
+    g.font = `500 11px ${K.mono}`; g.fillStyle = K.ink3;
     g.fillText(`×${ZOOM}`, lx + r * 0.72 + 6, ly + r * 0.72 + 12);
     g.globalAlpha = 1;
-    void sky;
   }
 
   const hero = cv.closest(".hero");
@@ -158,7 +164,7 @@ export async function mountSky(cv) {
   }
   watch(cv, (v) => { visible = v; if (v) kick(); });
   new ResizeObserver(() => { layout(); kick(); }).observe(cv);
-  addEventListener("themechange", () => { drawBase(); kick(); });
+  addEventListener("themechange", () => { colours(); drawBase(); kick(); });
   layout();
   kick();
 }

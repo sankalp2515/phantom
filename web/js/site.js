@@ -39,8 +39,17 @@ function setTheme(t, save) {
   window.dispatchEvent(new CustomEvent("themechange", { detail: t }));
 }
 setTheme(root.dataset.theme || "dark", false);
+// the new theme spreads from the toggle like light from a source; instant without View Transitions or under reduced motion
 document.querySelectorAll(".theme").forEach((b) => b.addEventListener("click", () => {
-  setTheme(root.dataset.theme === "light" ? "dark" : "light", true);
+  const next = root.dataset.theme === "light" ? "dark" : "light";
+  if (!document.startViewTransition || reduced) return setTheme(next, true);
+  const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const vt = document.startViewTransition(() => setTheme(next, true));
+  vt.ready.then(() => root.animate(
+    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+    { duration: 500, easing: "cubic-bezier(0.23, 1, 0.32, 1)", pseudoElement: "::view-transition-new(root)" },
+  )).catch(() => {});
 }));
 
 // ---------- nav ----------

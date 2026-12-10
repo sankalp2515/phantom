@@ -8,10 +8,14 @@ const load = () => (DATA ||= fetch("data/koi3132.json").then((r) => r.json()));
 // opts: { axes: bool, bars: bool, show: {koi, binary, planet} }
 export function mountCurve(cv, opts = {}) {
   const o = { axes: true, bars: true, show: { koi: true, binary: true, planet: false }, ...opts };
-  let d, t = reduced ? 2 : 0, raf = 0, started = false;
+  let d, t = reduced ? 2 : 0, raf = 0, started = false, t0 = 0;
+  // measured on resize, colours on theme change: never inside a frame
+  let S = fit(cv), K = null;
+  const colours = () => { K = { ink: css("--ink"), ink3: css("--ink-3"), line: css("--line"), fit: css("--fit"), mono: css("--f-mono") }; };
+  colours();
 
   function draw() {
-    const { g, w, h } = fit(cv);
+    const { g, w, h } = S;
     const pad = o.axes ? { l: 52, r: 12, t: 14, b: 34 } : { l: 2, r: 2, t: 8, b: 8 };
     const n = d.phase.length;
     let lo = Infinity, hi = -Infinity;
@@ -19,11 +23,9 @@ export function mountCurve(cv, opts = {}) {
     lo -= 6; hi += 6;
     const X = (p) => pad.l + ((p + 0.5) / 1) * (w - pad.l - pad.r);
     const Y = (v) => pad.t + (1 - (v - lo) / (hi - lo)) * (h - pad.t - pad.b);
-    const ink = css("--ink"), ink3 = css("--ink-3"), line = css("--line"), acc = css("--accent"), src = css("--src");
-    const theme = document.documentElement.dataset.theme;
-    const fitColor = css("--fit");
+    const { ink, ink3, line, fit: fitColor, mono } = K;
     g.clearRect(0, 0, w, h);
-    g.font = `500 11px ${css("--f-mono")}`;
+    g.font = `500 11px ${mono}`;
     if (o.axes) {
       g.strokeStyle = line; g.lineWidth = 1; g.fillStyle = ink3;
       for (let v = Math.ceil(lo / 20) * 20; v <= hi; v += 20) {
@@ -32,7 +34,6 @@ export function mountCurve(cv, opts = {}) {
       }
       for (const p of [-0.5, -0.25, 0, 0.25, 0.5]) g.fillText(p.toFixed(2), X(p) - 12, h - 12);
       g.fillText("ppm", 6, pad.t + 2);
-      
     }
     // progress: points reveal left to right, then the fits draw
     const pPts = Math.min(1, t), pFit = Math.max(0, Math.min(1, t - 0.9));
@@ -68,17 +69,19 @@ export function mountCurve(cv, opts = {}) {
     return t < 2;
   }
 
-  function tick() { t += 1 / 75; const more = draw(); raf = more ? requestAnimationFrame(tick) : 0; }
-  const start = () => { if (started) return; started = true; reduced ? draw() : (raf = requestAnimationFrame(tick)); };
+  // time-based: points over 1.5 s, then the fit over the next 1.5 s, whatever the frame rate
+  function tick(now) { t = Math.min(2, (now - t0) / 1500); const more = draw(); raf = more ? requestAnimationFrame(tick) : 0; }
+  const play = () => { t0 = performance.now(); t = 0; raf = requestAnimationFrame(tick); };
+  const start = () => { if (started) return; started = true; reduced ? draw() : play(); };
 
   load().then((data) => {
     d = data;
     near(cv, start, "-10% 0px");
-    new ResizeObserver(() => { if (started && !raf) draw(); }).observe(cv);
-    addEventListener("themechange", () => { if (started && !raf) draw(); });
+    new ResizeObserver(() => { S = fit(cv); if (started && !raf) draw(); }).observe(cv);
+    addEventListener("themechange", () => { colours(); if (started && !raf) draw(); });
   });
   return {
     set(show) { Object.assign(o.show, show); if (d && started && !raf) draw(); },
-    replay() { if (!d || reduced) return; cancelAnimationFrame(raf); t = 0; raf = requestAnimationFrame(tick); },
+    replay() { if (!d || reduced) return; cancelAnimationFrame(raf); play(); },
   };
 }

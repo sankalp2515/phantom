@@ -1,0 +1,133 @@
+{
+ "report_version": 1,
+ "question": "Is this dip from the target star, or from another star's light reaching it?",
+ "inputs": {
+  "kic": 5689121,
+  "period": 13.769448,
+  "epoch_bjd": 2455630.245431,
+  "depth": 2348.0,
+  "ra": 285.907827,
+  "dec": 40.941988,
+  "kepmag": 16.332,
+  "units": {
+   "period": "days",
+   "epoch_bjd": "BJD",
+   "depth": "ppm",
+   "ra": "deg",
+   "dec": "deg"
+  },
+  "command": "phantom report --kic 5689121 --period 13.769448 --epoch-bjd 2455630.245431 --depth 2348.0 --ra 285.907827 --dec 40.941988 --kepmag 16.332 --json"
+ },
+ "interpreted": {
+  "kic": 5689121,
+  "period_days": 13.769448,
+  "epoch_bkjd": 797.245431,
+  "depth_ppm": 2348.0,
+  "ra_deg": 285.907827,
+  "dec_deg": 40.941988,
+  "kepmag": 16.332,
+  "target_in_graph": false
+ },
+ "verdict": "no known conflict detected",
+ "why": "No signal on any star that can reach this one matches its period and epoch.",
+ "suspected_source": null,
+ "coverage": {
+  "seasons": [
+   {
+    "season": 0,
+    "status": "estimated",
+    "module": 11,
+    "output": 2,
+    "row": 338,
+    "col": 259,
+    "neighbours_fitted": 11
+   },
+   {
+    "season": 1,
+    "status": "estimated",
+    "module": 23,
+    "output": 2,
+    "row": 338,
+    "col": 263,
+    "neighbours_fitted": 11
+   },
+   {
+    "season": 2,
+    "status": "estimated",
+    "module": 15,
+    "output": 2,
+    "row": 341,
+    "col": 262,
+    "neighbours_fitted": 11
+   },
+   {
+    "season": 3,
+    "status": "estimated",
+    "module": 3,
+    "output": 2,
+    "row": 340,
+    "col": 258,
+    "neighbours_fitted": 11
+   }
+  ],
+  "routes_checked": [
+   "sky: every catalogued star whose light-spread radius reaches the target",
+   "optics: stars at the target's position mirrored through the field centre (100\" tolerance)",
+   "detector: stars within 5 columns on the same module in each season with a position"
+  ],
+  "placed_seasons": 4,
+  "matches_considered": 0
+ },
+ "same_clock_ruled_out": {
+  "window_sigma": 10.0,
+  "harmonics": "1:1 only",
+  "total": 2,
+  "shown": [
+   {
+    "signal": "005689351-01",
+    "src": "TCE",
+    "kic": 5689351,
+    "sep": 263.4,
+    "period": 13.76710624,
+    "psig": 5.83,
+    "tsig": 82.11,
+    "ruled_out_because": "period differs by 5.8 sigma (DR25 limit 5)"
+   },
+   {
+    "signal": "KOI-505.01",
+    "src": "KOI",
+    "kic": 5689351,
+    "sep": 263.4,
+    "period": 13.76708539,
+    "psig": 5.88,
+    "tsig": 82.1,
+    "ruled_out_because": "period differs by 5.9 sigma (DR25 limit 5)"
+   }
+  ]
+ },
+ "uncertainty": [
+  "Detector positions for 4 season(s) are estimated from catalogued neighbours, not measured. In leave-one-out tests 98% of estimates land within 2 pixels; 1.6% land on the wrong readout output near CCD edges.",
+  "Phantom can only name stars with a catalogued signal. A quiet neighbour that is an unrecorded eclipsing binary is invisible to it; pixel-level analysis is needed for that.",
+  "This is a screen with DR25's published tolerances, not a light-curve fit or a NASA disposition."
+ ],
+ "next_checks": [
+  "No catalogued star with a route to this one shares the period and epoch. The remaining risk is a neighbour with no catalogued signal: check the target pixel files (centroid or difference image) for light from neighbours within the aperture.",
+  "Detector positions were estimated; if the star lies near a CCD edge, confirm its module and output from the pixel files before relying on the detector-route result.",
+  "Then a statistical false-positive assessment; ask for telescope time only after both."
+ ],
+ "provenance": {
+  "graph": {
+   "file": "phantom.rl",
+   "sha256_16": "adc004b8f5e8b31d",
+   "stars": 19803,
+   "signals": 48790
+  },
+  "catalogues": "Kepler DR25 TCEs, KOIs and eclipsing binaries via EphemMatch @ 9178ff3 (MIT); NASA Exoplanet Archive snapshots. Checksums: data/PROVENANCE.md",
+  "method": "DR25 ephemeris matching (Coughlin et al. 2014; Thompson et al. 2018, A.6): period and epoch within 5 sigma, up to 50:1 harmonics, +/-5 detector columns, brightness-scaled light-spread radius",
+  "software": {
+   "phantom": "0.1.0 (source checkout)",
+   "relate": "1.6.0",
+   "code_revision": "6ff772d2776b + uncommitted changes in phantom/"
+  }
+ }
+}

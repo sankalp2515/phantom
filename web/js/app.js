@@ -3,6 +3,7 @@
 import * as Q from "../queries.js";
 import { prfReach } from "../phantom.js";
 import { css, fit, fmt, highlight, reduced } from "./site.js";
+import { loadReport, renderEvidence, coverage, topSource, nextChecks, bearing, command } from "./evidence.js";
 
 const VERDICT = {
   "contamination suspected": { cls: "contam", say: "Contamination suspected" },
@@ -17,13 +18,17 @@ const MECH = {
   "Cross-Talk": { v: "--r-xtalk", name: "Readout cross-talk", words: "the electronics reading its output leak into the output that reads your star" },
   "Reflection": { v: "--r-optics", name: "Optics", words: "its light reflects off the optics onto the mirrored side of the field" },
 };
+// `report` names the file `phantom report` wrote for exactly these inputs (web/data/reports/)
 const EXAMPLES = {
-  koi3132: { mode: "new", f: { kic: 9541295, period: 0.536650319, epoch: 131.71106, depth: 41.9 } },
-  column: { mode: "known", f: { signal: "002711606-01" } },
+  koi3132: { mode: "known", f: { signal: "KOI-3132.01" }, report: "koi3132" },
+  column: { mode: "known", f: { signal: "002711606-01" }, report: "column" },
+  astra: { mode: "new", f: { kic: 5689121, period: 13.769448, epoch: 797.245431, depth: 2348, ra: 285.907827, dec: 40.941988, kepmag: 16.332 }, report: "astra" },
+  outfield: { mode: "new", f: { period: 7, ra: 10, dec: -30 }, report: "outfield" },
+  periodonly: { mode: "new", f: { kic: 9541295, period: 0.536650319 }, report: "periodonly" },
   rrlyr: { mode: "family", f: { source: 7198959 } },
-  astra: { mode: "new", f: { kic: 5689121, period: 13.8, ra: 285.90786, dec: 40.94198, kepmag: 16.332 } },
-  kepler10: { mode: "known", f: { signal: "KOI-72.01" } },
+  kepler10: { mode: "known", f: { signal: "KOI-72.01" }, report: "kepler10" },
 };
+const CAVEAT = "Only stars with a catalogued signal can be named, so this rules out known sources, not every source. A pixel-level check (centroid or difference image) comes next.";
 const STAGES = ["modules", "outputs", "detector columns", "column links", "stars", "detector positions", "signals"];
 const STAGE_WORDS = {
   "modules": "Kepler's 21 CCD modules", "outputs": "84 readout outputs", "detector columns": "detector columns",
@@ -88,58 +93,90 @@ export function mountApp(root, { autostart = true } = {}) {
     const cosc = Math.sin(d0) * Math.sin(d) + Math.cos(d0) * Math.cos(d) * Math.cos(dr);
     return [-(Math.cos(d) * Math.sin(dr)) / cosc / r, (Math.cos(d0) * Math.sin(d) - Math.sin(d0) * Math.cos(d) * Math.cos(dr)) / cosc / r];
   }
-  function drawSky() {
-    const cv = $("canvas.app-sky");
-    const { g, w, h } = fit(cv);
-    const s = Math.min(w, h) / (2 * 8.2);
-    const X = (ra, dec) => { const [x, y] = project(ra, dec); return [w / 2 + x * s, h / 2 - y * s]; };
-    const star = css("--star"), ink = css("--ink");
-    g.clearRect(0, 0, w, h);
-    const dim = SKY.overlay ? 0.55 : 1;
+  // The star layer is rendered once per size, theme and dim state; a frame only composites it and the routes.
+  const skyCv = $("canvas.app-sky"), base = document.createElement("canvas");
+  let SZ = null, K = null, revealT0 = 0, revealRaf = 0;
+  const ease = (x) => 1 - Math.pow(1 - x, 4);
+  const colours = () => { K = { star: css("--star"), ink: css("--ink"), src: css("--src"), mech: Object.fromEntries(Object.entries(MECH).map(([k, m]) => [k, css(m.v)])) }; };
+  colours();
+  function renderBase() {
+    SZ = fit(skyCv);
+    const { w, h } = SZ, d = Math.min(2, window.devicePixelRatio || 1);
+    base.width = Math.max(1, Math.round(w * d)); base.height = Math.max(1, Math.round(h * d));
+    const b = base.getContext("2d"); b.setTransform(d, 0, 0, d, 0, 0);
+    const s = Math.min(w, h) / (2 * 8.2), dim = SKY.overlay ? 0.55 : 1;
     for (const st of SKY.stars) {
-      const [x, y] = X(st.ra, st.dec);
+      const [x, y] = project(st.ra, st.dec);
       const a = Math.max(0.12, Math.min(0.8, (17 - (st.m || 15)) / 8)) * dim;
       const z = st.m && st.m < 11 ? 1.7 : 1.05;
-      g.fillStyle = `rgba(${star},${a})`; g.fillRect(x, y, z, z);
+      b.fillStyle = `rgba(${K.star},${a})`; b.fillRect(w / 2 + x * s, h / 2 - y * s, z, z);
     }
+  }
+  // elapsed: ms since the result arrived (Infinity = finished state). Returns true while still drawing in.
+  function drawSky(elapsed = Infinity) {
+    if (!SZ) renderBase();
+    const { g, w, h } = SZ;
+    const s = Math.min(w, h) / (2 * 8.2);
+    const X = (ra, dec) => { const [x, y] = project(ra, dec); return [w / 2 + x * s, h / 2 - y * s]; };
+    const pr = (i) => (elapsed === Infinity ? 1 : ease(Math.max(0, Math.min(1, (elapsed - i * 40) / 450))));
+    const along = (ax, ay, bx, by, p) => [ax + (bx - ax) * p, ay + (by - ay) * p];
+    g.clearRect(0, 0, w, h);
+    g.drawImage(base, 0, 0, w, h);
     const o = SKY.overlay, legend = [];
+    let more = false;
     if (o && o.kind === "vet") {
       const [tx, ty] = X(o.target.ra, o.target.dec);
-      o.suspects.slice(0, 12).forEach((su, i) => {
-        const [sx, sy] = X(su.ra, su.dec);
-        const c = css(MECH[su.mechanism].v);
+      const list = o.suspects.slice(0, 12);
+      // draw the lead route last so it sits on top, but time it first
+      list.map((su, i) => [su, i]).reverse().forEach(([su, i]) => {
+        const p = pr(i); if (p < 1) more = true; if (p <= 0) return;
+        const [sx, sy] = X(su.ra, su.dec), c = K.mech[su.mechanism];
         g.strokeStyle = c; g.globalAlpha = i === 0 ? 1 : 0.4; g.lineWidth = i === 0 ? 2 : 1;
-        g.beginPath();
-        if (su.mechanism === "Reflection") { const [cx, cy] = X(RA0, DEC0); g.setLineDash([5, 5]); g.moveTo(sx, sy); g.lineTo(cx, cy); g.lineTo(tx, ty); }
-        else { g.moveTo(sx, sy); g.lineTo(tx, ty); }
+        g.beginPath(); g.moveTo(sx, sy);
+        if (su.mechanism === "Reflection") {
+          const [cx, cy] = X(RA0, DEC0); g.setLineDash([5, 5]);
+          if (p <= 0.5) g.lineTo(...along(sx, sy, cx, cy, p * 2)); else { g.lineTo(cx, cy); g.lineTo(...along(cx, cy, tx, ty, (p - 0.5) * 2)); }
+        } else g.lineTo(...along(sx, sy, tx, ty, p));
         g.stroke(); g.setLineDash([]);
-        g.fillStyle = i === 0 ? css("--src") : c; g.beginPath(); g.arc(sx, sy, i === 0 ? 5 : 2.6, 0, 7); g.fill();
+        g.fillStyle = i === 0 ? K.src : c; g.beginPath(); g.arc(sx, sy, i === 0 ? 5 : 2.6, 0, 7); g.fill();
         g.globalAlpha = 1;
       });
-      g.strokeStyle = ink; g.lineWidth = 1.8; g.beginPath(); g.arc(tx, ty, 9, 0, 7); g.stroke();
+      g.strokeStyle = K.ink; g.lineWidth = 1.8; g.beginPath(); g.arc(tx, ty, 9, 0, 7); g.stroke();
       g.beginPath(); g.moveTo(tx - 16, ty); g.lineTo(tx - 11, ty); g.moveTo(tx + 11, ty); g.lineTo(tx + 16, ty);
       g.moveTo(tx, ty - 16); g.lineTo(tx, ty - 11); g.moveTo(tx, ty + 11); g.lineTo(tx, ty + 16); g.stroke();
       legend.push(`<span><i class="ring"></i>your star</span>`);
       if (o.suspects.length) legend.push(`<span><i style="--c:var(--src)"></i>likely source</span>`);
-      for (const m of new Set(o.suspects.slice(0, 12).map((x) => x.mechanism))) legend.push(`<span><i class="ln" style="--c:var(${MECH[m].v})"></i>${MECH[m].name}</span>`);
+      for (const m of new Set(list.map((x) => x.mechanism))) legend.push(`<span><i class="ln" style="--c:var(${MECH[m].v})"></i>${MECH[m].name}</span>`);
     } else if (o && o.kind === "family") {
       const [sx, sy] = X(o.src.ra, o.src.dec);
+      const p = pr(0); if (p < 1) more = true;   // the echoes fan out together
       for (const e of o.echoes) {
-        const [ex, ey] = X(e.ra, e.dec), c = css(MECH[e.mechanism].v);
+        const [ex, ey] = X(e.ra, e.dec), c = K.mech[e.mechanism];
         g.strokeStyle = c; g.globalAlpha = 0.35; g.lineWidth = 0.8;
-        g.beginPath(); g.moveTo(sx, sy); g.lineTo(ex, ey); g.stroke(); g.globalAlpha = 1;
-        g.fillStyle = c; g.fillRect(ex - 1.5, ey - 1.5, 3, 3);
+        g.beginPath(); g.moveTo(sx, sy); g.lineTo(...along(sx, sy, ex, ey, p)); g.stroke(); g.globalAlpha = 1;
+        if (p >= 1) { g.fillStyle = c; g.fillRect(ex - 1.5, ey - 1.5, 3, 3); }
       }
-      g.fillStyle = css("--src"); g.beginPath(); g.arc(sx, sy, 6, 0, 7); g.fill();
+      g.fillStyle = K.src; g.beginPath(); g.arc(sx, sy, 6, 0, 7); g.fill();
       legend.push(`<span><i style="--c:var(--src)"></i>source star</span>`);
       for (const m of new Set(o.echoes.map((e) => e.mechanism))) legend.push(`<span><i class="ln" style="--c:var(${MECH[m].v})"></i>echo · ${MECH[m].name}</span>`);
     } else {
       legend.push(`<span>${fmt.format(SKY.stars.length)} Kepler stars with a catalogued signal</span>`);
     }
-    $("[data-legend]").innerHTML = legend.join("");
+    const html = legend.join("");
+    if ($("[data-legend]").innerHTML !== html) $("[data-legend]").innerHTML = html;
+    return more;
   }
-  new ResizeObserver(() => SKY.stars.length && drawSky()).observe($("canvas.app-sky"));
-  addEventListener("themechange", () => SKY.stars.length && drawSky());
+  // a new result: re-render the dimmed star layer, then draw the routes in
+  function revealSky() {
+    renderBase();
+    cancelAnimationFrame(revealRaf);
+    if (reduced) { drawSky(); return; }
+    revealT0 = performance.now();
+    const step = (now) => { revealRaf = drawSky(now - revealT0) ? requestAnimationFrame(step) : 0; };
+    revealRaf = requestAnimationFrame(step);
+  }
+  new ResizeObserver(() => { if (!SKY.stars.length) return; renderBase(); if (!revealRaf) drawSky(); }).observe(skyCv);
+  addEventListener("themechange", () => { colours(); if (!SKY.stars.length) return; renderBase(); if (!revealRaf) drawSky(); });
 
   // ---------- form ----------
   let mode = "new";
@@ -156,11 +193,13 @@ export function mountApp(root, { autostart = true } = {}) {
     root.querySelectorAll(".mode").forEach((d) => { d.hidden = d.dataset.mode !== m; });
   }
   const form = $("form.ask");
-  form.addEventListener("submit", (e) => { e.preventDefault(); check(); });
+  let example = null, lastArgs0 = null;   // the worked example being shown, if any
+  form.addEventListener("submit", (e) => { e.preventDefault(); example = null; root.querySelectorAll("[data-ex]").forEach((b) => b.setAttribute("aria-pressed", "false")); check(); });
   root.querySelectorAll("[data-ex]").forEach((b) => b.addEventListener("click", () => runExample(b.dataset.ex)));
   function runExample(name) {
     if (readyState !== "ready") { queued = name; start(); return; }
     const ex = EXAMPLES[name];
+    example = ex;
     root.querySelectorAll("[data-ex]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ex === name)));
     setMode(ex.mode);
     for (const el of form.querySelectorAll("input")) el.value = "";
@@ -183,6 +222,7 @@ export function mountApp(root, { autostart = true } = {}) {
         if (mode === "known") {
           if (!f.signal.value.trim()) throw new Error("Enter a signal id, such as KOI-3132.01 or 002711606-01.");
           msg = { type: "vetSignal", signalId: f.signal.value.trim() };
+          lastArgs0 = { signal: f.signal.value.trim() };
         } else {
           const epoch = num(f.epoch.value);
           msg = { type: "vet", args: {
@@ -191,6 +231,7 @@ export function mountApp(root, { autostart = true } = {}) {
             ra: num(f.ra.value), dec: num(f.dec.value), kepmag: num(f.kepmag.value) } };
           if (msg.args.period === null) throw new Error("A period in days is needed.");
           if (msg.args.kic === null && msg.args.ra === null) throw new Error("Enter a KIC number, or RA and Dec for a star outside the catalogue.");
+          lastArgs0 = { kic: msg.args.kic, period: msg.args.period, epochInput: epoch, depthPpm: num(f.depth.value), ra: msg.args.ra, dec: msg.args.dec, kepmag: msg.args.kepmag };
         }
         const { result, ms } = await ask(msg);
         await showVet(result, ms);
@@ -199,7 +240,7 @@ export function mountApp(root, { autostart = true } = {}) {
       show();
       $("[data-verdict]").className = "verdict err";
       $("[data-verdict]").innerHTML = `<div class="state">Could not check</div><p class="why">${esc(err.message)}</p>`;
-      $("[data-route]").innerHTML = ""; $("[data-suspects]").innerHTML = "";
+      $("[data-route]").innerHTML = ""; $("[data-suspects]").innerHTML = ""; $("[data-evidence]").hidden = true;
     } finally { go.disabled = false; root.classList.remove("busy"); }
   }
   function show() {
@@ -220,6 +261,7 @@ export function mountApp(root, { autostart = true } = {}) {
       : "no detector position";
     $("[data-verdict]").className = `verdict ${v.cls}`;
     $("[data-verdict]").innerHTML = `<div class="state">${esc(v.say)}</div><p class="why">${esc(r.why)}</p>
+      ${r.verdict === "no known conflict detected" ? `<p class="caveat">${CAVEAT}</p>` : ""}
       <div class="meta num">${r.signal ? esc(r.signal) + " · " : ""}KIC ${r.kic ?? "-"} · ${where} · answered by Relate in ${ms} ms</div>`;
     const sus = r.suspects;
     SKY.overlay = { kind: "vet", target: t, suspects: [] };
@@ -229,10 +271,20 @@ export function mountApp(root, { autostart = true } = {}) {
       const at = new Map(result.rows.map((x) => [x.kic, x]));
       SKY.overlay.suspects = sus.slice(0, 12).map((s) => ({ ...s, ra: at.get(s.kic).ra, dec: at.get(s.kic).dec }));
     }
-    drawSky();
+    revealSky();
     await showRoute(r, SKY.overlay.suspects);
     showSuspects(sus);
     showCypher(r);
+    await showEvidence(r, SKY.overlay.suspects);
+  }
+
+  async function showEvidence(r, located) {
+    const box = $("[data-evidence]");
+    const rep = example?.report ? await loadReport(example.report).catch(() => null) : null;
+    const cov = coverage(r.target), top = topSource(r);
+    const at = top && located.find((s) => s.kic === top.kic);
+    const pa = at ? bearing(r.target.ra, r.target.dec, at.ra, at.dec) : null;
+    renderEvidence(box, { rep, live: { cov, checks: nextChecks(r, top, cov, pa), cmd: command(r, lastArgs0) } });
   }
 
   async function showRoute(r, located) {
@@ -335,7 +387,7 @@ export function mountApp(root, { autostart = true } = {}) {
       <p class="why">KIC ${f.source_kic} (Kp ${f.kepmag.toFixed(2)}) can explain ${fmt.format(f.echoes.length)} catalogued signals on ${fmt.format(f.stars)} other stars${far ? `, the farthest ${arcsec(far.sep)} away` : ""}.</p>
       <div class="meta num">${f.sources.length} period entr${f.sources.length === 1 ? "y" : "ies"} on the source · answered by Relate in ${ms} ms</div>`;
     SKY.overlay = { kind: "family", src: { ra: f.ra, dec: f.dec }, echoes: f.echoes };
-    drawSky();
+    revealSky();
     $("[data-route]").innerHTML = `<h3>Routes</h3>` + Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([m, n]) =>
       `<p class="lead"><b class="num" style="color:var(${MECH[m].v})">${fmt.format(n)}</b> by ${MECH[m].name.toLowerCase()}: ${MECH[m].words}.</p>`).join("")
       + `<p class="note">A cone search around the source misses every echo carried by the detector or the optics.</p>`;
@@ -344,6 +396,7 @@ export function mountApp(root, { autostart = true } = {}) {
     $("[data-suspects]").innerHTML = `<h3>Farthest echoes</h3><div class="scroll-x"><table class="sus"><thead><tr><th>Signal</th><th>Route</th><th>Distance</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     $("[data-cypher]").innerHTML = highlight(Q.FAMILY_SOURCES.trim() + "\n\n// then, for each source period:\n" + Q.PATHWAYS.trim());
     $("[data-profile-btn]").hidden = true; $("[data-profile]").hidden = true;
+    $("[data-evidence]").hidden = true;
     lastArgs = null;
   }
 

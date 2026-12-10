@@ -1,0 +1,179 @@
+{
+ "report_version": 1,
+ "question": "Is this dip from the target star, or from another star's light reaching it?",
+ "inputs": {
+  "signal": "KOI-3132.01",
+  "units": {},
+  "command": "phantom report --signal KOI-3132.01 --json"
+ },
+ "interpreted": {
+  "kic": 9541295,
+  "period_days": 0.53665273,
+  "epoch_bkjd": 131.7066,
+  "depth_ppm": 38.0,
+  "ra_deg": 297.329715,
+  "dec_deg": 46.136089,
+  "kepmag": 12.649,
+  "target_in_graph": true
+ },
+ "verdict": "contamination suspected",
+ "why": "Matches KEB-009541127-pri on KIC 9541127 (1:1 period, 0.333 / 0.125 sigma) through Direct-PRF, 132\" away. (KIC 9541295 already lists 009541295-01 at this period.)",
+ "suspected_source": {
+  "kic": 9541127,
+  "signal": "KEB-009541127-pri",
+  "src": "KEB",
+  "mechanism": "Direct-PRF",
+  "sep": 131.5,
+  "kepmag": 12.558,
+  "depth": 0.3721,
+  "ratio": "1:1",
+  "psig": 0.333,
+  "tsig": 0.125,
+  "direction": "source",
+  "route": "light spreading across the sky",
+  "position_angle_deg": 240,
+  "depth_ratio": 9792.1,
+  "column_routes": [
+   {
+    "season": 0,
+    "columns_apart": 0,
+    "rows_apart": 33,
+    "different_output": false
+   },
+   {
+    "season": 1,
+    "columns_apart": 1,
+    "rows_apart": 33,
+    "different_output": false
+   },
+   {
+    "season": 2,
+    "columns_apart": 0,
+    "rows_apart": 33,
+    "different_output": false
+   },
+   {
+    "season": 3,
+    "columns_apart": 1,
+    "rows_apart": 33,
+    "different_output": false
+   }
+  ],
+  "role": "suspected source"
+ },
+ "coverage": {
+  "seasons": [
+   {
+    "season": 0,
+    "status": "measured",
+    "module": 15,
+    "output": 1,
+    "row": 310,
+    "col": 224
+   },
+   {
+    "season": 1,
+    "status": "measured",
+    "module": 3,
+    "output": 1,
+    "row": 310,
+    "col": 228
+   },
+   {
+    "season": 2,
+    "status": "measured",
+    "module": 11,
+    "output": 1,
+    "row": 308,
+    "col": 227
+   },
+   {
+    "season": 3,
+    "status": "measured",
+    "module": 23,
+    "output": 1,
+    "row": 306,
+    "col": 224
+   }
+  ],
+  "routes_checked": [
+   "sky: every catalogued star whose light-spread radius reaches the target",
+   "optics: stars at the target's position mirrored through the field centre (100\" tolerance)",
+   "detector: stars within 5 columns on the same module in each season with a position"
+  ],
+  "placed_seasons": 4,
+  "matches_considered": 6
+ },
+ "same_clock_ruled_out": {
+  "window_sigma": 10.0,
+  "harmonics": "1:1 only",
+  "total": 4,
+  "shown": [
+   {
+    "signal": "KEB-007373555-pri",
+    "src": "KEB",
+    "kic": 7373555,
+    "sep": 13129.1,
+    "period": 0.5366747,
+    "psig": 4.79,
+    "tsig": 5.5,
+    "ruled_out_because": "transit times differ by 5.5 sigma (DR25 limit 5)"
+   },
+   {
+    "signal": "KEB-007373555-sec",
+    "src": "KEB",
+    "kic": 7373555,
+    "sep": 13129.1,
+    "period": 0.5366747,
+    "psig": 4.79,
+    "tsig": 18.82,
+    "ruled_out_because": "transit times differ by 18.8 sigma (DR25 limit 5)"
+   },
+   {
+    "signal": "KEB-009541127-sec",
+    "src": "KEB",
+    "kic": 9541127,
+    "sep": 131.5,
+    "period": 0.5366512,
+    "psig": 0.33,
+    "tsig": 24.2,
+    "ruled_out_because": "transit times differ by 24.2 sigma (DR25 limit 5)"
+   },
+   {
+    "signal": "003530387-01",
+    "src": "TCE",
+    "kic": 3530387,
+    "sep": 38657.3,
+    "period": 0.53662513,
+    "psig": 6.01,
+    "tsig": 18.89,
+    "ruled_out_because": "period differs by 6.0 sigma (DR25 limit 5)"
+   }
+  ]
+ },
+ "uncertainty": [
+  "Timing residuals for the suspected source: period 0.333 sigma, epoch 0.125 sigma (DR25 limit 5 each).",
+  "Phantom can only name stars with a catalogued signal. A quiet neighbour that is an unrecorded eclipsing binary is invisible to it; pixel-level analysis is needed for that.",
+  "This is a screen with DR25's published tolerances, not a light-curve fit or a NASA disposition."
+ ],
+ "next_checks": [
+  "Measure the in-transit centroid shift or difference image in the target pixel files. If KIC 9541127 is the source, the in-transit light moves toward it: position angle 240 deg, 132\" away.",
+  "Fold KIC 9541127's light curve on the candidate's period and epoch; check whether the candidate's dip is a scaled copy of its eclipse, including any out-of-eclipse variation.",
+  "Only if both checks fail to implicate it: proceed to follow-up of the target itself."
+ ],
+ "provenance": {
+  "graph": {
+   "file": "phantom.rl",
+   "sha256_16": "adc004b8f5e8b31d",
+   "stars": 19803,
+   "signals": 48790
+  },
+  "catalogues": "Kepler DR25 TCEs, KOIs and eclipsing binaries via EphemMatch @ 9178ff3 (MIT); NASA Exoplanet Archive snapshots. Checksums: data/PROVENANCE.md",
+  "method": "DR25 ephemeris matching (Coughlin et al. 2014; Thompson et al. 2018, A.6): period and epoch within 5 sigma, up to 50:1 harmonics, +/-5 detector columns, brightness-scaled light-spread radius",
+  "software": {
+   "phantom": "0.1.0 (source checkout)",
+   "relate": "1.6.0",
+   "code_revision": "6ff772d2776b + uncommitted changes in phantom/"
+  }
+ }
+}

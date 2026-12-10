@@ -22,12 +22,19 @@ export function mountRoutes(box) {
   const C = [0.5, 0.5];
   const S2 = [2 * C[0] - T[0] - cell * 0.04, 2 * C[1] - T[1] + cell * 0.05]; // mirrored through the centre
 
+  // measured on resize, colours on theme change: never inside a frame
+  let S = null, K = null;
+  const measure = () => { S = fit(cv); };
+  const colours = () => {
+    K = { ink: css("--ink"), ink3: css("--ink-3"), line: css("--line"), line2: css("--line-2"), bg3: css("--bg-3"), bg: css("--bg"),
+      col: { sky: css("--r-sky"), optics: css("--r-optics"), column: css("--r-col") }, mono: css("--f-mono") };
+  };
+  measure(); colours();
+
   function draw(now) {
-    const { g, w } = fit(cv);
+    const { g, w } = S;
     const P = ([x, y]) => [x * w, y * w];
-    const ink = css("--ink"), ink3 = css("--ink-3"), line = css("--line"), line2 = css("--line-2"), bg3 = css("--bg-3");
-    const col = { sky: css("--r-sky"), optics: css("--r-optics"), column: css("--r-col") };
-    const mono = css("--f-mono");
+    const { ink, ink3, line, line2, bg3, col, mono } = K;
     g.clearRect(0, 0, w, w);
     // the focal plane
     g.font = `500 ${Math.max(10, w * 0.016)}px ${mono}`;
@@ -114,7 +121,7 @@ export function mountRoutes(box) {
     g.font = `500 ${Math.max(10.5, w * 0.019)}px ${mono}`;
     const tw = g.measureText(s).width, pad = 4;
     const lx = left ? x - tw : x;
-    g.fillStyle = css("--bg"); g.globalAlpha *= 0.85; g.fillRect(lx - pad, y - 12, tw + pad * 2, 17); g.globalAlpha = g.globalAlpha / 0.85;
+    g.save(); g.fillStyle = K.bg; g.globalAlpha *= 0.85; g.fillRect(lx - pad, y - 12, tw + pad * 2, 17); g.restore();
     g.fillStyle = c; g.fillText(s, lx, y);
   }
 
@@ -138,7 +145,7 @@ export function mountRoutes(box) {
   });
   if (reduced && pauseBtn) pauseBtn.hidden = true;
   watch(cv, (v) => { visible = v; v ? (paused ? still() : go()) : (cancelAnimationFrame(raf), raf = 0); });
-  new ResizeObserver(() => (paused ? still() : null)).observe(cv);
-  addEventListener("themechange", () => (paused ? still() : null));
+  new ResizeObserver(() => { measure(); if (paused || !raf) still(); }).observe(cv);
+  addEventListener("themechange", () => { colours(); if (paused || !raf) still(); });
   still();
 }
