@@ -4,6 +4,7 @@ import * as Q from "../queries.js";
 import { prfReach } from "../phantom.js";
 import { css, fit, fmt, highlight, reduced } from "./site.js";
 import { loadReport, renderEvidence, coverage, topSource, nextChecks, bearing, command } from "./evidence.js";
+import { mountWalk } from "./walk.js";
 
 const VERDICT = {
   "contamination suspected": { cls: "contam", say: "Contamination suspected" },
@@ -94,7 +95,8 @@ export function mountApp(root, { autostart = true } = {}) {
     drawSky();
     root.classList.remove("loading");
     root.classList.add("ready");
-    if (queued) { const q = queued; queued = null; runExample(q); }
+    ask({ type: "totals" }).then(({ result }) => { TOT = result; setK("nodes", fmt.format(TOT.nodes)); }).catch(() => {});
+    if (queued) { const q = queued; queued = null; typeof q === "string" ? runExample(q) : runCustom(q); }
   }
 
   // ---------- sky ----------
@@ -189,6 +191,53 @@ export function mountApp(root, { autostart = true } = {}) {
   new ResizeObserver(() => { if (!SKY.stars.length) return; renderBase(); if (!revealRaf) drawSky(); }).observe(skyCv);
   addEventListener("themechange", () => { colours(); if (!SKY.stars.length) return; renderBase(); if (!revealRaf) drawSky(); });
 
+  // ---------- graph walk ----------
+  let TOT = null, view = "walk", walkSeq = 0;
+  const field = $(".field"), walkCv = $("canvas.app-walk"), viewbar = $("[data-viewbar]"), funnel = $("[data-funnel]");
+  const walkView = mountWalk({ canvas: walkCv, tip: $("[data-walk-tip]") });
+  const setK = (k, v) => { const el = funnel.querySelector(`[data-k="${k}"]`); if (el) el.textContent = v; };
+  function setView(v) {
+    field.dataset.view = v;
+    walkCv.hidden = v === "sky";
+    viewbar.querySelectorAll("[data-view-btn]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewBtn === v)));
+    walkView.setActive(v !== "sky");
+    walkView.setMap(v === "local");
+    if (v === "sky" && SKY.stars.length) { renderBase(); if (!revealRaf) drawSky(); }
+  }
+  viewbar.querySelectorAll("[data-view-btn]").forEach((b) => b.addEventListener("click", () => { view = b.dataset.viewBtn; setView(view); }));
+  $("[data-replay]").addEventListener("click", () => walkView.replay());
+  // the walk runs after the verdict is on screen: a second, read-only round trip to the worker
+  async function showWalk(msg) {
+    const my = ++walkSeq;
+    viewbar.hidden = false;
+    viewbar.querySelectorAll("[data-view-btn]").forEach((b) => { b.disabled = false; });
+    let w;
+    try { w = (await ask({ ...msg, type: "walk" })).result; } catch (e) { return; }
+    if (my !== walkSeq) return;   // a newer check started meanwhile
+    walkView.show(w);
+    // machine-readable summary of what was drawn, for tests and assistive tech
+    walkCv.dataset.ruled = w.ruled.map((r) => r.signal).join(" ");
+    walkCv.dataset.suspects = [...new Set(w.res.suspects.map((x) => x.kic))].join(" ");
+    walkCv.dataset.lanes = w.res.target.positions.map((p) => p.season).sort().join(" ");
+    walkCv.setAttribute("aria-label", `The graph walk for ${w.res.signal || (w.res.kic ? "KIC " + w.res.kic : "your star")}: ${w.reached} stars reached by a route, ${w.signals} signals on them, ${w.res.suspects.length} with the same period and timing, ${w.ruled.length} look-alikes ruled out.`);
+    setView(view);
+    const srcs = new Set(w.res.suspects.filter((x) => x.plausible && x.direction !== "echo").map((x) => x.kic)).size;
+    if (TOT) setK("nodes", fmt.format(TOT.nodes));
+    setK("reached", fmt.format(w.reached)); setK("signals", fmt.format(w.signals));
+    setK("matches", fmt.format(w.res.suspects.length)); setK("sources", fmt.format(srcs));
+    setK("ms", `walk, sky and look-alike queries: ${w.ms.all - w.ms.vet} ms`);
+    funnel.querySelector(".end").classList.toggle("hit", srcs > 0);
+    funnel.hidden = false;
+  }
+  function noWalk() {
+    walkSeq++;
+    walkView.clear();
+    funnel.hidden = true;
+    viewbar.hidden = false;
+    viewbar.querySelectorAll("[data-view-btn]").forEach((b) => { b.disabled = b.dataset.viewBtn !== "sky"; });
+    setView("sky");
+  }
+
   // ---------- form ----------
   let mode = "new";
   const tabs = [...root.querySelectorAll("[role=tab]")];
@@ -219,6 +268,27 @@ export function mountApp(root, { autostart = true } = {}) {
     check();
   }
 
+  // a shared link with your own inputs: ?signal=… or ?kic=…&period=…&epoch=…
+  function runCustom(q) {
+    if (readyState !== "ready") { queued = q; start(); return; }
+    example = null;
+    root.querySelectorAll("[data-ex]").forEach((b) => b.setAttribute("aria-pressed", "false"));
+    setMode(q.signal ? "known" : q.source ? "family" : "new");
+    for (const el of form.querySelectorAll("input")) el.value = "";
+    for (const [k, v] of Object.entries(q)) if (form.elements[k]) form.elements[k].value = v;
+    const more = form.querySelector(".more"); if (more) more.open = q.ra !== undefined;
+    check();
+  }
+  function syncURL(name) {
+    if (root.dataset.deeplink === "off") return;
+    const u = new URL(location.href); u.search = "";
+    if (name) u.searchParams.set("ex", name);
+    else if (mode === "known") u.searchParams.set("signal", form.elements.signal.value.trim());
+    else if (mode === "family") u.searchParams.set("source", form.elements.source.value.trim());
+    else for (const k of ["kic", "period", "epoch", "depth", "ra", "dec", "kepmag"]) { const v = form.elements[k].value.trim(); if (v) u.searchParams.set(k, v); }
+    history.replaceState(null, "", u);
+  }
+
   async function check() {
     const f = form.elements, go = $("[data-go]");
     go.disabled = true; root.classList.add("busy");
@@ -228,6 +298,7 @@ export function mountApp(root, { autostart = true } = {}) {
         if (!kic) throw new Error("Enter a source KIC number.");
         const { result, ms } = await ask({ type: "family", kic });
         showFamily(result, ms);
+        noWalk();
       } else {
         let msg;
         if (mode === "known") {
@@ -245,14 +316,20 @@ export function mountApp(root, { autostart = true } = {}) {
           lastArgs0 = { kic: msg.args.kic, period: msg.args.period, epochInput: epoch, depthPpm: num(f.depth.value), ra: msg.args.ra, dec: msg.args.dec, kepmag: msg.args.kepmag };
         }
         const { result, ms } = await ask(msg);
+        const walking = showWalk(msg);
         await showVet(result, ms);
+        await walking;
       }
     } catch (err) {
       show();
       $("[data-verdict]").className = "verdict err";
       $("[data-verdict]").innerHTML = `<div class="state">Could not check</div><p class="why">${esc(err.message)}</p>`;
       $("[data-route]").innerHTML = ""; $("[data-suspects]").innerHTML = ""; $("[data-evidence]").hidden = true;
-    } finally { go.disabled = false; root.classList.remove("busy"); }
+      walkSeq++; walkView.clear(); funnel.hidden = true; viewbar.hidden = true; setView("sky");
+    } finally {
+      go.disabled = false; root.classList.remove("busy");
+      syncURL(Object.keys(EXAMPLES).find((k) => EXAMPLES[k] === example) || null);
+    }
   }
   function show() {
     const a = $("[data-answer]"), v = $("[data-verdict]");
@@ -413,7 +490,15 @@ export function mountApp(root, { autostart = true } = {}) {
 
   root.querySelector("[data-start]")?.addEventListener("click", start);
   if (autostart) start();
-  const ex = new URLSearchParams(location.search).get("ex");
-  if (ex && EXAMPLES[ex] && root.dataset.deeplink !== "off") queued = ex;
+  const qs = new URLSearchParams(location.search), ex = qs.get("ex");
+  if (root.dataset.deeplink !== "off") {
+    if (ex && EXAMPLES[ex]) queued = ex;
+    else if (qs.get("signal")) queued = { signal: qs.get("signal") };
+    else if (qs.get("source")) queued = { source: qs.get("source") };
+    else if (qs.get("period")) {
+      queued = {};
+      for (const k of ["kic", "period", "epoch", "depth", "ra", "dec", "kepmag"]) if (qs.get(k)) queued[k] = qs.get(k);
+    }
+  }
   return { start };
 }

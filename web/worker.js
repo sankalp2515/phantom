@@ -1,7 +1,7 @@
 // Relate runs here, in a dedicated worker: OPFS persistence only works off the page thread.
 // First visit: load the snapshot into opfs://phantom-<version>. Later visits: open it and go.
 import init, { RelateDb } from "./relate/relate.js";
-import { load, run, vet, vetSignal, family, detectorPath, resolveTarget, params } from "./phantom.js";
+import { load, run, vet, vetSignal, family, detectorPath, resolveTarget, params, prfReach, skySep } from "./phantom.js";
 import * as Q from "./queries.js";
 
 // The OPFS store is named after the snapshot it holds, so a new snapshot never reuses a stale cache.
@@ -22,6 +22,13 @@ async function fetchSnapshot() {
   }));
   const stream = counted.pipeThrough(new DecompressionStream("gzip"));
   return JSON.parse(await new Response(stream).text());
+}
+
+function totals() {
+  const one = (q) => run(db, q)[0].n;
+  const nodes = ["Star", "Signal", "Column", "Module", "Output"].map((l) => one(`MATCH (n:${l}) RETURN count(n) AS n`));
+  const rels = ["IMAGED_ON", "NEXT", "HAS_SIGNAL", "HAS_OUTPUT"].map((r) => one(`MATCH ()-[x:${r}]->() RETURN count(x) AS n`));
+  return { nodes: nodes.reduce((a, b) => a + b, 0), rels: rels.reduce((a, b) => a + b, 0) };
 }
 
 function counts() {
@@ -67,7 +74,72 @@ async function open() {
   post({ type: "ready", storage, loaded, ms: Math.round(performance.now() - t0), counts: c });
 }
 
+
+// ---- the graph walk: the subgraph behind one answer, for the page to draw (read-only queries)
+const P = Q.PHYSICS;
+// every star within 5 NEXT hops of the target's column, in the same season
+const WALK = `
+UNWIND $positions AS pos
+MATCH (c0:Column {key: pos.key})
+MATCH path = (c0)-[:NEXT]-{0,5}(c:Column)<-[b:IMAGED_ON {season: pos.season}]-(p:Star)
+WHERE p.kic <> $kic
+OPTIONAL MATCH (p)-[:HAS_SIGNAL]->(g:Signal)
+RETURN pos.season AS season, c.col AS cnum, min(length(path)) AS hops, p.kic AS kic, b.row AS row,
+       b.output AS output, count(g) AS nsig`;
+// signals with nearly the same period anywhere in the graph, whatever the route: the look-alikes
+const SAME_CLOCK = `
+MATCH (p:Star)-[:HAS_SIGNAL]->(s:Signal)
+WHERE s.period > $lo AND s.period < $hi AND p.kic <> $kic
+RETURN p.kic AS kic, p.ra AS ra, p.dec AS dec, p.kepmag AS kepmag, s.id AS signal, s.src AS src,
+       s.period AS period, s.epoch AS epoch, s.depth AS depth ORDER BY s.id`;
+const NEAR = `
+MATCH (p:Star) WHERE point.distance(p.loc, point({longitude: $ra, latitude: $dec})) < $m AND p.kic <> $kic
+RETURN p.kic AS kic, p.ra AS ra, p.dec AS dec, p.kepmag AS kepmag`;
+
+function sigmas(period, epoch, p2, e2) {
+  const pshort = Math.min(period, p2);
+  const psig = Math.abs(period - p2) / (P.PF1 * pshort ** P.PF2);
+  if (epoch === null || e2 === null || e2 === undefined) return [psig, null];
+  const dt = e2 - epoch;
+  return [psig, Math.abs(dt - Math.round(dt / pshort) * pshort) / (Math.SQRT2 * P.TF1 * pshort ** P.TF2)];
+}
+
+function walk(m) {
+  const t0 = performance.now();
+  const res = m.signalId ? vetSignal(db, m.signalId) : vet(db, m.args);
+  const t = res.target, kic = res.kic ?? -1;
+  const vetMs = performance.now() - t0;
+  const rows = t.positions.length
+    ? run(db, WALK, { positions: t.positions.map((p) => ({ key: p.key, season: p.season })), kic }) : [];
+  const reachT = prfReach(t.kepmag || 0);
+  const near = run(db, NEAR, { ra: t.ra, dec: t.dec, m: 9000 * Q.M_PER_ARCSEC, kic })
+    .map((s) => ({ ...s, sep: skySep(t.ra, t.dec, s.ra, s.dec) }));
+  const sky = near.filter((s) => s.sep < Math.max(reachT, prfReach(s.kepmag || 0)));
+  const field = near.filter((s) => s.sep < 2600);
+  const reached = [...new Set([...rows.map((w) => w.kic), ...sky.map((s) => s.kic)])];
+  const signals = reached.length
+    ? run(db, "MATCH (p:Star)-[:HAS_SIGNAL]->(g:Signal) WHERE p.kic IN $k RETURN count(g) AS n", { k: reached })[0].n : 0;
+  const named = new Set(res.suspects.map((s) => s.signal).concat(res.signal ? [res.signal] : []));
+  const width = 2 * P.P_SIGMA * P.PF1 * res.period ** P.PF2;
+  const ruled = run(db, SAME_CLOCK, { lo: res.period - width, hi: res.period + width, kic })
+    .filter((r) => !named.has(r.signal))
+    .map((r) => {
+      const [psig, tsig] = sigmas(res.period, res.epoch, r.period, r.epoch);
+      const why = psig >= P.P_SIGMA ? `period ${psig.toFixed(1)}σ off`
+        : tsig !== null && tsig >= P.T_SIGMA && !P.NO_EPOCH_MATCH.some((x) => r.signal.startsWith(x)) ? `transit time ${tsig.toFixed(1)}σ off`
+        : "timing matches, no route reaches it";
+      return { ...r, sep: skySep(t.ra, t.dec, r.ra, r.dec), psig, tsig, why };
+    })
+    .sort((a, b) => (a.psig + (a.tsig || 0)) - (b.psig + (b.tsig || 0)));
+  const kics = [...new Set(res.suspects.map((s) => s.kic))];
+  const coords = kics.length ? run(db, "MATCH (s:Star) WHERE s.kic IN $k RETURN s.kic AS kic, s.ra AS ra, s.dec AS dec", { k: kics }) : [];
+  return { res, walk: rows, sky, field, reached: reached.length, signals, ruled, coords,
+           ms: { vet: Math.round(vetMs), all: Math.round(performance.now() - t0) } };
+}
+
 const handlers = {
+  walk,
+  totals: () => totals(),
   vet: (m) => vet(db, m.args),
   vetSignal: (m) => vetSignal(db, m.signalId),
   family: (m) => family(db, m.kic),

@@ -178,8 +178,15 @@
           </form>
           <div class="view">
             <div class="verdict" data-verdict hidden></div>
-            <div class="field">
+            <div class="field" data-view="sky">
               <canvas class="app-sky" role="img" aria-label="The Kepler field: every star with a catalogued signal, and the routes to your star"></canvas>
+              <canvas class="app-walk" role="img" aria-label="The graph walk: the detector columns, stars and signals Relate traversed for this answer" hidden></canvas>
+              <div class="walk-tip" data-walk-tip role="tooltip"></div>
+              <div class="legend-walk" data-walk-legend aria-hidden="true"><span><i></i>:Star</span><span><i class="sq"></i>:Column on the NEXT chain</span><span><i class="dm"></i>:Signal</span><span><i style="--c:var(--src)"></i>suspected source</span><span><i class="cut"></i>ruled out</span></div>
+              <div class="viewbar" data-viewbar role="group" aria-label="Choose a view" hidden>
+                <button type="button" data-view-btn="walk" aria-pressed="true">Graph walk</button><button type="button" data-view-btn="local" aria-pressed="false">Around the star</button><button type="button" data-view-btn="sky" aria-pressed="false">Kepler field</button>
+                <button type="button" class="replay" data-replay aria-label="Replay the walk" title="Replay the walk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+              </div>
               <div class="legend-sky" data-legend></div>
               <div class="boot">
                 <p class="what">Phantom builds Kepler's detector graph in this page: 21 modules, 23,155 columns, 19,803 stars.</p>
@@ -188,6 +195,14 @@
                 <p class="step mono" data-step></p>
               </div>
             </div>
+            <ol class="walk-funnel" data-funnel aria-label="What the graph walk narrowed" hidden>
+              <li><b data-k="nodes">–</b><span>nodes in the graph</span></li>
+              <li><b data-k="reached">–</b><span>stars reached by a route</span></li>
+              <li><b data-k="signals">–</b><span>signals on those stars</span></li>
+              <li><b data-k="matches">–</b><span>same period and timing</span></li>
+              <li class="end"><b data-k="sources">–</b><span>plausible sources</span></li>
+              <li class="ms mono" data-k="ms"></li>
+            </ol>
             <div class="answer" data-answer hidden>
               <section class="evidence" data-evidence hidden aria-label="Evidence report"></section>
               <div class="answer-grid"><div data-route></div><div data-suspects></div></div>

@@ -20,3 +20,13 @@ jobs:
           phantom vet --signal 002711606-01
           phantom family --kic 7198959
           phantom vet --kic 5689121 --period 13.8 --ra 285.90786 --dec 40.94198 --kepmag 16.332
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install -e ".[test]" playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Live site in Chromium on Relate WASM, every answer checked against the CLI's report
+        run: PHANTOM_E2E=1 pytest -q tests/e2e

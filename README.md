@@ -11,6 +11,8 @@ The page downloads a 2 MB snapshot and builds the graph in Relate WASM (about 10
 - [KOI-3132.01, still listed by NASA as a planet candidate](https://sankalp2515.github.io/phantom/app.html?ex=koi3132): contamination suspected from the eclipsing binary KIC 9541127, 132″ away.
 - [002711606-01, a dip from 1,990″ away](https://sankalp2515.github.io/phantom/app.html?ex=column): KIC 3339563, sharing a detector column in 4 of 4 seasons.
 
+Each answer opens on the **graph walk**: the subgraph Relate traversed for that answer, drawn from the query rows as they come back. It shows one lane per observing season (`IMAGED_ON` to the star's column), the `NEXT` chain five columns each way, the stars on it, the sky neighbours within light-spread reach, the stars whose `:Signal` matches, and the look-alikes ruled out, each with its reason. Hover any node to see its properties. **Around the star** moves the same nodes to their true sky positions, and **Kepler field** shows all 19,803 stars. Your own inputs get a shareable link (`app.html?kic=…&period=…&epoch=…`, or `?signal=…`).
+
 **On the command line** (Python 3.10+; the graph is in the repo):
 
 ```bash
@@ -132,7 +134,9 @@ phantom vet --kic 11904151 --period 0.83749133 --epoch 131.574756 --depth 192   
 python -m pytest -q
 ```
 
-Run `npm --prefix web ci` before pytest to include the Node-based browser/CLI parity tests. To serve the site locally: `python -m http.server -d web 8000`, then open `http://localhost:8000/app.html?ex=column`.
+Run `npm --prefix web ci` before pytest to include the Node-based browser/CLI parity tests. To serve the site locally: `python web/tools/serve.py 8000`, then open `http://localhost:8000/app.html?ex=column`.
+
+**End-to-end browser tests** (Playwright, Chromium, the real Relate WASM engine): `pip install playwright && python -m playwright install chromium`, then run `PHANTOM_E2E=1 python -m pytest tests/e2e` (about 5 minutes). Screenshots land in `eval/e2e/`. What it covers: [docs/evaluation.md](docs/evaluation.md).
 
 **MCP for agents** (Claude Desktop, Claude Code, any MCP client):
 
@@ -195,6 +199,8 @@ Phantom can only name a source that has a catalogued signal. A false positive ca
 
 Reproduce everything: `python -m phantom eval` (about 10 minutes) and `python -m phantom independent`.
 
+**The browser gives the CLI's answers.** 29 Playwright checks drive the live site on Relate WASM. Every worked example's verdict equals the report `phantom report` wrote for the same inputs. The graph walk's look-alike list equals the report's "ruled out" list, and the family view finds the CLI's 336 RR Lyrae echoes. The checks also cover typed inputs and shared links, input errors, OPFS reuse on a second visit, light and dark themes, reduced motion, and widths from 375 to 1440 px. Details are in [docs/evaluation.md](docs/evaluation.md).
+
 
 ## Limits
 
@@ -202,6 +208,7 @@ Reproduce everything: `python -m phantom eval` (about 10 minutes) and `python -m
 - **It names catalogued sources.** A contaminating star with no catalogued signal cannot be named; pixel-level centroid analysis is still needed.
 - **Tolerances are DR25's** (5σ period and epoch, ±5 columns, a brightness-scaled light-spread radius). Phantom does not refit light curves.
 - **Estimated positions** for uncatalogued stars can land on the wrong readout output near CCD edges (1.6% of placements in tests).
+- **Small screens:** under 600 px the graph walk fits on screen but its labels are too small to read. The verdict, coverage, ruled-out list and evidence below it read normally.
 - **Relate limits we hit:** the browser cannot open a `.rl` file directly, so it loads a snapshot. The first build in WASM takes 15 to 25 s. Pinned to `relate-db==1.6.0` and `@relate/relate-wasm@1.6.0`.
 
 
