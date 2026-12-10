@@ -18,7 +18,7 @@ jobs:
       - name: Site folder (static files only; build tools and node_modules stay out)
         run: |
           mkdir -p _site
-          cp -r web/*.html web/share.jpg web/css web/js web/data web/relate web/queries.js web/phantom.js web/worker.js _site/
+          cp -r web/*.html web/share.jpg web/css web/js web/data web/relate web/queries.js web/phantom.js web/tess.js web/worker.js _site/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v4
         with: { path: _site }
