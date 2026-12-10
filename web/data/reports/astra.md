@@ -40,5 +40,5 @@ None named.
 - Graph: `phantom.rl` sha256 adc004b8f5e8b31d..., 19,803 stars, 48,790 signals
 - Catalogues: Kepler DR25 TCEs, KOIs and eclipsing binaries via EphemMatch @ 9178ff3 (MIT); NASA Exoplanet Archive snapshots. Checksums: data/PROVENANCE.md
 - Method: DR25 ephemeris matching (Coughlin et al. 2014; Thompson et al. 2018, A.6): period and epoch within 5 sigma, up to 50:1 harmonics, +/-5 detector columns, brightness-scaled light-spread radius
-- Software: phantom 0.1.0 (source checkout), relate-db 1.6.0, code 6ff772d2776b + uncommitted changes in phantom/
+- Software: phantom 0.1.0 (source checkout), relate-db 1.6.0, code 98b554e92941
 - Reproduce: `phantom report --kic 5689121 --period 13.769448 --epoch-bjd 2455630.245431 --depth 2348.0 --ra 285.907827 --dec 40.941988 --kepmag 16.332`
