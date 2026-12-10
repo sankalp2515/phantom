@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-type="software" data-radius="sharp">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phantom: method, evaluation and limits</title>
+<meta name="description" content="How Phantom models the Kepler detector as a Relate graph, the Cypher it runs, and how it compares with 1,859 published attributions.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="theme-color" content="#08090b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Phantom: method, evaluation and limits">
+<meta property="og:description" content="A graph of the Kepler telescope names the star whose light made a planet-like dip, and the route it took.">
+<meta property="og:image" content="share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2308090b'/%3E%3Ccircle cx='10' cy='13' r='6' fill='none' stroke='%23eef0ea' stroke-width='2.2'/%3E%3Ccircle cx='18' cy='6.5' r='2.6' fill='%23c8f031'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script>(function(){try{var q=new URLSearchParams(location.search).get("theme");var t=(q==="light"||q==="dark")?q:localStorage.getItem("phantom-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}catch(e){}})()</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="mark" href="index.html" aria-label="Phantom home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="13" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="18.5" cy="5.5" r="3" fill="var(--accent-ink)"/></svg>
+      Phantom
+    </a>
+    <ul id="menu">
+      <li><a href="app.html">Product</a></li>
+      <li><a href="case.html">KOI-3132.01</a></li>
+      <li><a href="method.html" aria-current="page">Method</a></li>
+      <li><a href="https://github.com/sankalp2515/phantom">GitHub</a></li>
+    </ul>
+    <div class="tools">
+      <button class="theme" type="button" aria-label="Switch theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+      </button>
+      <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menu"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-head" aria-labelledby="h1">
+    <div class="wrap" data-enter>
+      <h1 id="h1">How Phantom checks a dip, and how well.</h1>
+      <p class="lede">A graph of Kepler's detector and sky, one Cypher statement per question, and an evaluation against every published attribution we could test.</p>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="g-h">
+    <div class="wrap two" style="align-items:center">
+      <div>
+        <h2 id="g-h">The telescope, as a graph.</h2>
+        <div class="prose">
+          <p><code>phantom.rl</code> is one Relate file: <strong>21</strong> modules, <strong>84</strong> readout outputs, <strong>23,155</strong> CCD columns chained to their neighbours, <strong>19,803</strong> stars placed on a column in each of four seasons, and <strong>48,790</strong> catalogued signals.</p>
+          <p>Sky distance uses a point index. The detector route is a quantified path over the column chain. Both run in the same statement.</p>
+        </div>
+      </div>
+      <div class="panel" style="padding:20px">
+        <svg class="schema" viewBox="0 0 560 300" role="img" aria-label="Schema: Module HAS_OUTPUT Output; Column NEXT Column; Star IMAGED_ON Column with season, row and column; Star HAS_SIGNAL Signal">
+          <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink-3)"/></marker></defs>
+          <g style="font:500 13px var(--f-mono)">
+            <path id="e1" d="M110 60H210" style="stroke:var(--ink-3);fill:none" marker-end="url(#ar)"/>
+            <path id="e2" d="M130 150H250" style="stroke:var(--ink-3);fill:none" marker-end="url(#ar)"/>
+            <path id="e3" d="M330 150H430" style="stroke:var(--ink-3);fill:none" marker-end="url(#ar)"/>
+            <path id="e4" d="M80 175V240" style="stroke:var(--ink-3);fill:none" marker-end="url(#ar)"/>
+            <path d="M300 172 C 340 230, 260 230, 290 175" style="stroke:var(--accent-ink);fill:none;stroke-width:1.6" marker-end="url(#ar)"/>
+            <rect x="20" y="40" width="90" height="40" rx="6" style="fill:var(--bg);stroke:var(--line-2)"/><text x="65" y="65" text-anchor="middle" style="fill:var(--ink)">Module</text>
+            <rect x="210" y="40" width="90" height="40" rx="6" style="fill:var(--bg);stroke:var(--line-2)"/><text x="255" y="65" text-anchor="middle" style="fill:var(--ink)">Output</text>
+            <rect x="30" y="130" width="100" height="44" rx="22" style="fill:var(--bg);stroke:var(--ink)"/><text x="80" y="157" text-anchor="middle" style="fill:var(--ink)">Star</text>
+            <rect x="250" y="130" width="80" height="44" rx="6" style="fill:var(--bg);stroke:var(--accent-ink)"/><text x="290" y="157" text-anchor="middle" style="fill:var(--ink)">Column</text>
+            <rect x="430" y="130" width="110" height="44" rx="6" style="fill:var(--bg);stroke:var(--line-2)"/><text x="485" y="157" text-anchor="middle" style="fill:var(--ink-2)">Column</text>
+            <rect x="30" y="240" width="100" height="40" rx="6" style="fill:var(--bg);stroke:var(--line-2)"/><text x="80" y="265" text-anchor="middle" style="fill:var(--ink)">Signal</text>
+            <g style="fill:var(--ink-3);font-size:11px"><text x="160" y="52">HAS_OUTPUT</text><text x="140" y="142">IMAGED_ON</text><text x="140" y="196">{season, row, col}</text><text x="350" y="142">NEXT</text><text x="90" y="214">HAS_SIGNAL</text><text x="250" y="250" style="fill:var(--accent-ink)">-[:NEXT]-{0,5}-</text></g>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="q-h">
+    <div class="wrap">
+      <h2 id="q-h">One statement walks every route.</h2>
+      <div class="two" style="align-items:start">
+        <div class="prose">
+          <p><strong>Sky.</strong> Every catalogued star close enough that its light can reach yours, by its brightness.</p>
+          <p><strong>Optics.</strong> Stars at the mirrored position through the field centre, where reflections land.</p>
+          <p><strong>Detector.</strong> For each season, every star within five columns of yours on the same module, by walking the column chain.</p>
+          <p>Then, in the same statement, each signal on those stars is tested against your period and transit time with DR25's tolerances (Coughlin 2014; Thompson 2018).</p>
+        </div>
+        <div class="panel code"><div class="bar-top"><span>queries.py · PATHWAYS</span><button class="copy" type="button" data-copy="#pathways">Copy</button></div><pre id="pathways" data-pathways></pre></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="e-h">
+    <div class="wrap">
+      <h2 id="e-h">Agreement with 1,859 published attributions.</h2>
+      <div class="prose" style="margin-bottom:28px">
+        <p>Kepler DR25 traced 1,859 contaminated signals to a parent star. DR25 marks 1,567 of them as clean (flag 0); the rest have an uncertain parent. Phantom never sees the answers. The labels come from the method Phantom re-implements, so this measures a faithful implementation, not accuracy on new candidates.</p>
+      </div>
+      <div class="scroll-x"><table class="data-table" data-arms></table></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="i-h">
+    <div class="wrap">
+      <h2 id="i-h">Checks that do not depend on timing.</h2>
+      <div class="stats" data-independent></div>
+      <p class="fine">Phantom can only name sources that have a catalogued signal, so it catches few of the centroid-offset false positives that DR25's own ephemeris match also missed.</p>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="p-h">
+    <div class="wrap two">
+      <div>
+        <h2 id="p-h">Same answers everywhere.</h2>
+        <div class="prose"><p>The command line, the MCP server and this page run the same generated Cypher. A parity test runs the browser engine in Node against the Python CLI on every commit.</p></div>
+      </div>
+      <div class="panel code"><div class="bar-top"><span>MCP tools, all read-only</span></div><pre>vet_candidate(period_days, kic?, epoch_bkjd?, depth_ppm?, ra?, dec?)
+vet_known_signal(signal_id)
+explain_route(kic, source_kic)
+find_family(source_kic, limit = 50)</pre></div>
+    </div>
+  </section>
+</main>
+<div class="wrap"><footer class="foot">
+        <span>Data: Kepler DR25, NASA Exoplanet Archive. Method: Coughlin et al. 2014; Thompson et al. 2018. Built on Relate by Neo4j.</span>
+        <nav aria-label="Footer"><a href="app.html">Product</a><a href="case.html">KOI-3132.01</a><a href="method.html">Method</a><a href="https://github.com/sankalp2515/phantom">GitHub</a></nav>
+      </footer></div>
+<script type="module" src="js/method-page.js"></script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-type="software" data-radius="sharp">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KOI-3132.01: a Kepler candidate whose dip belongs to a binary 132" away</title>
+<meta name="description" content="NASA lists KOI-3132.01 as a planet candidate. Phantom matched it to the eclipsing binary KIC 9541127, and the light curves agree.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="theme-color" content="#08090b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KOI-3132.01: a Kepler candidate whose dip belongs to a binary 132" away">
+<meta property="og:description" content="A graph of the Kepler telescope names the star whose light made a planet-like dip, and the route it took.">
+<meta property="og:image" content="share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2308090b'/%3E%3Ccircle cx='10' cy='13' r='6' fill='none' stroke='%23eef0ea' stroke-width='2.2'/%3E%3Ccircle cx='18' cy='6.5' r='2.6' fill='%23c8f031'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script>(function(){try{var q=new URLSearchParams(location.search).get("theme");var t=(q==="light"||q==="dark")?q:localStorage.getItem("phantom-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}catch(e){}})()</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="mark" href="index.html" aria-label="Phantom home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="13" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="18.5" cy="5.5" r="3" fill="var(--accent-ink)"/></svg>
+      Phantom
+    </a>
+    <ul id="menu">
+      <li><a href="app.html">Product</a></li>
+      <li><a href="case.html" aria-current="page">KOI-3132.01</a></li>
+      <li><a href="method.html">Method</a></li>
+      <li><a href="https://github.com/sankalp2515/phantom">GitHub</a></li>
+    </ul>
+    <div class="tools">
+      <button class="theme" type="button" aria-label="Switch theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+      </button>
+      <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menu"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-head" aria-labelledby="h1">
+    <div class="wrap" data-enter>
+      <h1 id="h1"><span style="white-space:nowrap">KOI-3132.01</span> is a planet candidate. Its dip is a binary's.</h1>
+      <p class="lede">NASA still lists KOI-3132.01 (KIC 9541295) as a candidate. Phantom matched its period and transit time to the eclipsing binary KIC 9541127, 132″ away. The Kepler pixels agree.</p>
+      <div class="actions" style="margin-top:32px">
+        <a class="btn primary" href="app.html?ex=koi3132">Run this check in Phantom <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn" href="https://github.com/sankalp2515/phantom/blob/main/docs/koi3132.md">Read the analysis notes</a>
+      </div>
+      <canvas class="hero-curve" data-strip role="img" aria-label="KOI-3132.01's light curve folded on the binary's period, with the binary's light curve on top."></canvas>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="rec-h">
+    <div class="wrap">
+      <h2 id="rec-h">NASA's own records disagree.</h2>
+      <div class="scroll-x">
+      <table class="records">
+        <thead><tr><th>Record</th><th>What it says about KOI-3132.01</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td>Cumulative KOI table</td><td><b>CANDIDATE</b>, Robovetter score <b>0.000</b></td><td>Still listed as a planet candidate, with zero confidence.</td></tr>
+          <tr><td>Certified False Positive table</td><td><b>POSSIBLE PLANET</b>, "target is source" = 1</td><td>The working group judged the light to come from the target.</td></tr>
+          <tr><td>Positional probabilities</td><td>On target <b>1.9 × 10⁻⁴</b>; unknown background <b>0.9998</b></td><td>Almost certainly not the target, but the source is unknown.</td></tr>
+          <tr><td>False positive probability</td><td>FPP <b>1.00</b>, sources searched within <b>0.96″</b></td><td>A false positive, under a model that never looked 132″ away.</td></tr>
+          <tr class="ours"><td>Phantom</td><td><span class="mark-ok">KIC 9541127</span> 132″ away, period and epoch match</td><td>Names the source, the route, and the check to run next.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="lc-h">
+    <div class="wrap two" style="align-items:start">
+      <div>
+        <h2 id="lc-h">The candidate copies the binary's whole light curve.</h2>
+        <div class="prose">
+          <p>We folded 15 quarters of Kepler photometry for both stars on the binary's 0.5366512-day period. The binary changes brightness all the way round its orbit. A planet makes one dip and nothing else.</p>
+          <p><strong>Outside the dip, where a planet would be flat, KOI-3132.01 follows the binary: correlation 0.82.</strong> The best fit puts 151 ± 9 ppm of the binary's light in the candidate's aperture, a 16σ detection. Three unrelated stars folded the same way give 0.9σ, 0.6σ and −0.1σ.</p>
+        </div>
+        <table class="data-table" style="margin-top:28px">
+          <thead><tr><th>Model, 100 phase bins</th><th>χ²</th></tr></thead>
+          <tbody><tr><td>Flat, no signal</td><td>282.2</td></tr><tr><td>A planet: one dip, flat elsewhere</td><td>106.9</td></tr><tr class="us"><td>The binary's light curve, scaled</td><td>25.6</td></tr></tbody>
+        </table>
+      </div>
+      <div class="panel curve-box">
+        <div class="actions" style="margin-bottom:14px">
+          <button class="btn sm" type="button" data-show="binary" aria-pressed="true">Binary's curve</button>
+          <button class="btn sm" type="button" data-show="planet" aria-pressed="false">Planet model</button>
+          <button class="btn sm" type="button" data-replay>Replay</button>
+        </div>
+        <canvas data-curve role="img" aria-label="KOI-3132.01 folded on the binary's period, with the binary's scaled light curve and, optionally, a one-dip planet model."></canvas>
+        <div class="legend"><span><i class="dot" style="--c:var(--ink)"></i>KOI-3132.01</span><span><i style="--c:var(--fit)"></i>binary, scaled</span><span><i style="--c:var(--ink-3)"></i>planet model</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="rt-h">
+    <div class="wrap">
+      <h2 id="rt-h">Two physical routes, both open.</h2>
+      <div class="two">
+        <div class="prose">
+          <p><strong>Sky.</strong> The binary (Kp 12.56) spreads light up to about 178″. The candidate sits 132″ away, inside that reach.</p>
+          <p><strong>Detector.</strong> In all four seasons the two stars land on the same CCD column, 0 to 1 columns and about 33 rows apart, so charge from the binary can bleed along it.</p>
+          <p>The data cannot tell the two routes apart. Phantom reports the sky route first because the candidate is inside the binary's reach. Two neighbours with the same period, KOI-4182.01 and KOI-7189.01, are already false positives.</p>
+        </div>
+        <div class="seasons case-seasons" data-case-seasons></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="lim-h">
+    <div class="wrap two">
+      <div>
+        <h2 id="lim-h">What this does not show.</h2>
+        <div class="prose">
+          <p>This is our analysis of public data, not a NASA disposition, and we found no publication on KOI-3132.01. We used the Kepler pipeline's centroid measurements and did not rebuild difference images. A planet much shallower than the 48 ppm dip could still hide under the contamination.</p>
+        </div>
+      </div>
+      <div class="panel code">
+        <div class="bar-top"><span>reproduce</span><button class="copy" type="button" data-copy="#repro">Copy</button></div>
+        <pre id="repro">python -m pip install -e ".[analysis]"
+python analysis/koi3132_lightcurve.py /path/to/cache
+python analysis/koi3132_plot.py
+python analysis/koi3132_control.py /path/to/cache</pre>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="wrap"><footer class="foot">
+        <span>Data: Kepler DR25, NASA Exoplanet Archive. Method: Coughlin et al. 2014; Thompson et al. 2018. Built on Relate by Neo4j.</span>
+        <nav aria-label="Footer"><a href="app.html">Product</a><a href="case.html">KOI-3132.01</a><a href="method.html">Method</a><a href="https://github.com/sankalp2515/phantom">GitHub</a></nav>
+      </footer></div>
+<script type="module" src="js/case-page.js"></script>
+</body>
+</html>

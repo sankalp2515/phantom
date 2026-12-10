@@ -1,105 +1,318 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark" data-type="software" data-radius="sharp">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Phantom: is that dip really from your star?</title>
-<meta name="description" content="Before you announce a Kepler planet candidate, check whether the dip is light from another star reaching yours through the sky, the optics or the detector. Runs on Relate by Neo4j, in your browser.">
-<link rel="stylesheet" href="style.css">
+<title>Phantom: check whether a Kepler planet dip came from another star</title>
+<meta name="description" content="Phantom names the Kepler star whose light made a planet-like dip and shows the route it took: across the sky, through the optics or down a detector column. Built on Relate by Neo4j; runs in your browser.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="theme-color" content="#08090b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Phantom: is that dip really from your star?">
+<meta property="og:description" content="A graph of the Kepler telescope names the star whose light made a planet-like dip, and the route it took.">
+<meta property="og:image" content="share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2308090b'/%3E%3Ccircle cx='10' cy='13' r='6' fill='none' stroke='%23eef0ea' stroke-width='2.2'/%3E%3Ccircle cx='18' cy='6.5' r='2.6' fill='%23c8f031'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script>(function(){try{var q=new URLSearchParams(location.search).get("theme");var t=(q==="light"||q==="dark")?q:localStorage.getItem("phantom-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}catch(e){}})()</script>
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <span class="mark" aria-hidden="true"></span>
-    <span class="name">Phantom</span>
-    <span class="sub">Kepler contamination check</span>
+<!-- Signal direction (locked by the client). Kind: software. Palette: ink + one lime signal colour; the source star in orange.
+     Hero: real star field with a loupe. Moment: the telescope roll (scroll). Effect: none beyond canvas data drawings. -->
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="mark" href="index.html" aria-label="Phantom home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="13" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="18.5" cy="5.5" r="3" fill="var(--accent-ink)"/></svg>
+      Phantom
+    </a>
+    <ul id="menu">
+      <li><a href="app.html">Product</a></li>
+      <li><a href="case.html">KOI-3132.01</a></li>
+      <li><a href="method.html">Method</a></li>
+      <li><a href="https://github.com/sankalp2515/phantom">GitHub</a></li>
+    </ul>
+    <div class="tools">
+      <button class="theme" type="button" aria-label="Switch theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+      </button>
+      <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menu"><span></span></button>
+    </div>
   </div>
-  <div class="status" id="status" role="status">Starting Relate…</div>
 </header>
 
-<main>
-  <section class="intro">
-    <h1>Is that dip really from your star?</h1>
-    <p>Kepler watched about 200,000 stars through one shared detector. Light from a bright star can reach a faint one across
-      the sky, through a reflection, or along a CCD column, and the faint star then shows a planet-like dip that is not its own.
-      Phantom checks a candidate against the 19,803 Kepler stars with a catalogued signal that could reach it, and shows the route.</p>
+<main id="main">
+  <section class="hero" aria-labelledby="h1">
+    <canvas class="sky" aria-hidden="true"></canvas>
+    <div class="sky-fade" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="hero-grid">
+        <div data-enter>
+          <h1 id="h1"><span class="reveal-line"><span>Is that dip</span></span><span class="reveal-line"><span>really from</span></span><span class="reveal-line"><span>your star?</span></span></h1>
+          <p class="lede">Phantom names the Kepler star whose light made a planet-like dip, and shows the route it took: across the sky, through the optics, or down a detector column.</p>
+          <div class="actions">
+            <a class="btn primary" href="app.html">Check a candidate <span class="arr" aria-hidden="true">→</span></a>
+            <a class="btn" href="case.html">Read the KOI-3132.01 case</a>
+          </div>
+          <p class="facts"><span><b>19,803</b> stars</span><span><b>23,155</b> detector columns</span><span><b>48,790</b> signals</span><span>one Relate file</span></p>
+        </div>
+      </div>
+      <canvas class="hero-curve" role="img" aria-label="KOI-3132.01's light curve folded on the binary's period, with the binary's own light curve on top: they match."></canvas>
+    </div>
   </section>
 
-  <section class="workbench">
-    <form class="ask" id="ask" autocomplete="off">
-      <h2>Check a signal</h2>
-      <div class="tabs" role="tablist">
-        <button type="button" role="tab" class="tab on" data-mode="new" aria-selected="true">New candidate</button>
-        <button type="button" role="tab" class="tab" data-mode="known" aria-selected="false">Catalogued signal</button>
-        <button type="button" role="tab" class="tab" data-mode="family" aria-selected="false">Source star</button>
+  <section id="routes" aria-labelledby="routes-h">
+    <div class="wrap split">
+      <div>
+        <div class="head">
+          <h2 id="routes-h">Light reaches your star three ways.</h2>
+          <p>Kepler watched 200,000 stars through one detector. A bright star's light can land on a faint one, which then shows a dip that is not its own. A search for bright stars nearby sees only the first route.</p>
+        </div>
+        <ul class="routes-list">
+          <li><button type="button" data-route="sky" aria-pressed="false" style="--c:var(--r-sky)"><span class="sw"></span><span><b>Sky</b><span class="d">A bright neighbour's light spreads past its own pixels.</span></span><span class="v">132″</span></button></li>
+          <li><button type="button" data-route="optics" aria-pressed="false" style="--c:var(--r-optics)"><span class="sw"></span><span><b>Optics</b><span class="d">Light bounces off the optics to the mirrored side of the field.</span></span><span class="v">41,461″</span></button></li>
+          <li><button type="button" data-route="column" aria-pressed="false" style="--c:var(--r-col)"><span class="sw"></span><span><b>Detector column</b><span class="d">Charge bleeds along a CCD column, far across the sky.</span></span><span class="v">1,990″</span></button></li>
+        </ul>
       </div>
-      <div class="mode" data-mode="new">
-        <label>KIC <input name="kic" inputmode="numeric" placeholder="9541295"></label>
-        <label>Period <span class="unit">days</span><input name="period" inputmode="decimal" placeholder="0.53665"></label>
-        <label>Epoch <span class="unit">BKJD</span><input name="epoch" inputmode="decimal" placeholder="131.711"></label>
-        <label>Depth <span class="unit">ppm</span><input name="depth" inputmode="decimal" placeholder="42"></label>
-        <details class="more"><summary>Not a Kepler target?</summary>
-          <label>RA <span class="unit">deg</span><input name="ra" inputmode="decimal"></label>
-          <label>Dec <span class="unit">deg</span><input name="dec" inputmode="decimal"></label>
-          <label>Kp <span class="unit">mag</span><input name="kepmag" inputmode="decimal"></label>
-        </details>
-      </div>
-      <div class="mode" data-mode="known" hidden>
-        <label>Signal id <input name="signal" placeholder="KOI-3132.01 or 009541295-01"></label>
-      </div>
-      <div class="mode" data-mode="family" hidden>
-        <label>Source KIC <input name="source" inputmode="numeric" placeholder="7198959"></label>
-      </div>
-      <button class="go" type="submit" disabled>Check</button>
-      <div class="examples">
-        <p>Try one</p>
-        <button type="button" data-ex="koi3132"><b>KOI-3132.01</b> Still listed as a planet candidate</button>
-        <button type="button" data-ex="column"><b>A dip from 1,990″ away</b> Carried along a detector column</button>
-        <button type="button" data-ex="rrlyr"><b>RR Lyrae</b> One bright star, hundreds of echoes</button>
-        <button type="button" data-ex="astra"><b>An Astra candidate</b> Never a Kepler target</button>
-        <button type="button" data-ex="kepler10"><b>Kepler-10 b</b> A confirmed planet</button>
-      </div>
-    </form>
-
-    <div class="field">
-      <canvas id="sky" aria-label="The Kepler field: every star with a catalogued signal"></canvas>
-      <div class="legend" id="legend"></div>
-      <div class="loading" id="loading">
-        <p class="what" id="loadWhat">Building the Kepler detector graph in your browser</p>
-        <div class="bar"><span id="loadBar"></span></div>
-        <p class="step" id="loadStep"></p>
+      <div class="diagram" data-routes>
+        <canvas role="img" aria-label="Kepler's 21 modules. Your star dims when light arrives from a neighbour 132 arcseconds away, from a star on the far side of the field through the optics, and from a star 1,990 arcseconds up the same detector column."></canvas>
+        <button class="pause" type="button" aria-label="Pause the route animation">Pause</button>
       </div>
     </div>
   </section>
 
-  <section class="answer" id="answer" hidden>
-    <div class="verdict" id="verdict"></div>
-    <div class="grid">
-      <div class="route" id="route"></div>
-      <div class="suspects" id="suspects"></div>
+  <section class="roll tall" id="roll" aria-labelledby="roll-h" style="min-height:420svh">
+    <div class="stage">
+      <div class="wrap split">
+        <div>
+          <div class="head">
+            <h2 id="roll-h">Kepler turned every season. The column stayed.</h2>
+            <p>KIC 2711606 and KIC 3339563 sit 1,990″ apart. Each season they land on a different module, and always on the same column. A sky search never looks that far. Phantom follows the column.</p>
+          </div>
+          <div class="seasons-nav" aria-live="polite">
+            <div class="on">Season 0<b>Mod <span data-mod>2</span></b>col <span data-col>757</span></div>
+            <div>Season 1<b>Mod <span data-mod>16</span></b>col <span data-col>757</span></div>
+            <div>Season 2<b>Mod <span data-mod>24</span></b>col <span data-col>752</span></div>
+            <div>Season 3<b>Mod <span data-mod>10</span></b>col <span data-col>752</span></div>
+          </div>
+        </div>
+        <div class="plane"><svg viewBox="0 0 1000 1000" role="img" aria-label="Kepler's focal plane turning a quarter each season under two stars that share a detector column"></svg></div>
+      </div>
     </div>
-    <details class="cypher" id="cypherBox">
-      <summary>The Cypher behind this answer <span id="qms"></span></summary>
-      <pre id="cypher"></pre>
-      <button type="button" id="profileBtn">PROFILE this query</button>
-      <pre id="profile" hidden></pre>
-    </details>
   </section>
 
-  <section class="proof">
-    <h2>How well it works</h2>
-    <p>Kepler's 2018 catalogue (DR25) traced 1,859 contaminated signals to the star they really came from.
-      Phantom is never shown those answers; it has to find each source by walking the graph.</p>
-    <div class="nums" id="nums"></div>
-    <p class="fine" id="fine"></p>
+  <section id="case" aria-labelledby="case-h">
+    <div class="wrap split rev">
+      <div class="panel curve-box">
+        <canvas data-curve role="img" aria-label="KOI-3132.01's Kepler light curve, folded on the binary's 0.537-day period, with the binary's light curve scaled to 151 ppm on top. The planet candidate follows the binary everywhere, not only in the dip."></canvas>
+        <div class="legend"><span><i class="dot" style="--c:var(--ink)"></i>KOI-3132.01, 15 quarters folded</span><span><i style="--c:var(--fit)"></i>binary KIC 9541127, scaled</span></div>
+      </div>
+      <div>
+        <div class="head">
+          <h2 id="case-h"><span style="white-space:nowrap">KOI-3132.01</span> copies a binary 132″ away.</h2>
+          <p>NASA still lists it as a planet candidate. Phantom matched its period to an eclipsing binary, and the pixels agree: the candidate follows the binary's whole light curve, not only one dip.</p>
+        </div>
+        <dl class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+          <div class="stat"><dt class="sr">Fit with the binary's curve</dt><dd class="v num" style="margin:0">25.6 <small>χ²</small></dd><p>with the binary's curve, against 106.9 for a planet</p></div>
+          <div class="stat"><dt class="sr">Correlation outside the dip</dt><dd class="v num" style="margin:0">0.82</dd><p>correlation outside the dip, where a planet is flat</p></div>
+        </dl>
+        <div class="actions" style="margin-top:28px"><a class="btn" href="case.html">Read the full case <span class="arr" aria-hidden="true">→</span></a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="try" class="band" aria-labelledby="try-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="try-h">Check a candidate in your browser.</h2>
+        <p>The graph builds here from a 2 MB snapshot and stays in this browser. No server, no key, no sign-in.</p>
+      </div>
+      <!-- the product, same module as app.html -->
+      <div class="app panel" data-app data-deeplink="off">
+        <div class="app-top">
+          <span class="who"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="13" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="18.5" cy="5.5" r="3" fill="var(--accent-ink)"/></svg>Relate 1.6.0 · WebAssembly</span>
+          <span class="status" data-status role="status">Graph not built yet</span>
+        </div>
+        <div class="app-body">
+          <form class="ask" autocomplete="off" novalidate>
+            <div class="tabs" role="tablist" aria-label="What to check">
+              <button type="button" role="tab" data-mode="new" aria-selected="true">Candidate</button>
+              <button type="button" role="tab" data-mode="known" aria-selected="false" tabindex="-1">Known signal</button>
+              <button type="button" role="tab" data-mode="family" aria-selected="false" tabindex="-1">Source star</button>
+            </div>
+            <div class="mode" data-mode="new">
+              <label class="fld wide">KIC number<input name="kic" inputmode="numeric" placeholder="9541295"></label>
+              <label class="fld">Period<small>days</small><input name="period" inputmode="decimal" placeholder="0.53665"></label>
+              <label class="fld">Epoch<small>BKJD</small><input name="epoch" inputmode="decimal" placeholder="131.711"></label>
+              <label class="fld wide">Depth<small>ppm, optional</small><input name="depth" inputmode="decimal" placeholder="42"></label>
+              <details class="more"><summary>Not a Kepler target?</summary>
+                <div class="grid3">
+                  <label class="fld">RA<small>deg</small><input name="ra" inputmode="decimal"></label>
+                  <label class="fld">Dec<small>deg</small><input name="dec" inputmode="decimal"></label>
+                  <label class="fld">Kp<small>mag</small><input name="kepmag" inputmode="decimal"></label>
+                </div>
+              </details>
+            </div>
+            <div class="mode" data-mode="known" hidden>
+              <label class="fld wide">Signal id<input name="signal" placeholder="KOI-3132.01 or 002711606-01"></label>
+            </div>
+            <div class="mode" data-mode="family" hidden>
+              <label class="fld wide">Source KIC<input name="source" inputmode="numeric" placeholder="7198959"></label>
+            </div>
+            <button class="btn primary" type="submit" data-go disabled>Check the signal</button>
+            <div class="examples">
+              <p>WORKED EXAMPLES</p>
+              <button type="button" data-ex="koi3132" aria-pressed="false"><b>KOI-3132.01</b>Still listed as a planet candidate</button>
+              <button type="button" data-ex="column" aria-pressed="false"><b>A dip from 1,990″ away</b>Carried down a detector column</button>
+              <button type="button" data-ex="rrlyr" aria-pressed="false"><b>RR Lyrae</b>One bright star, many echoes</button>
+              <button type="button" data-ex="kepler10" aria-pressed="false"><b>Kepler-10 b</b>A confirmed planet</button>
+            </div>
+          </form>
+          <div class="view">
+            <div class="verdict" data-verdict hidden></div>
+            <div class="field">
+              <canvas class="app-sky" role="img" aria-label="The Kepler field: every star with a catalogued signal, and the routes to your star"></canvas>
+              <div class="legend-sky" data-legend></div>
+              <div class="boot">
+                <p class="what">Phantom builds Kepler's detector graph in this page: 21 modules, 23,155 columns, 19,803 stars.</p>
+                <button class="btn sm" type="button" data-start>Build the graph</button>
+                <div class="meter"><span data-bar></span></div>
+                <p class="step mono" data-step></p>
+              </div>
+            </div>
+            <div class="answer" data-answer hidden>
+              <div class="answer-grid"><div data-route></div><div data-suspects></div></div>
+              <details class="cypher"><summary>The Cypher behind this answer</summary>
+                <div class="code"><pre data-cypher></pre></div>
+                <button class="btn sm" type="button" data-profile-btn>Profile this query</button>
+                <pre data-profile hidden></pre>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="relate" aria-labelledby="relate-h">
+    <div class="wrap split">
+      <div>
+        <div class="head">
+          <h2 id="relate-h">One Relate file, three ways in.</h2>
+          <p><code>phantom.rl</code> holds Kepler's modules, outputs, chained columns, stars and signals. The same read-only Cypher answers the command line, an AI agent over MCP, and this page.</p>
+        </div>
+        <div class="lanes" data-lanes>
+          <svg viewBox="0 0 520 250" role="img" aria-label="phantom.rl feeds three clients: the command line, an MCP server for AI agents, and the browser through WebAssembly">
+            <g style="font:500 13px var(--f-mono)">
+              <rect x="1" y="95" width="132" height="60" rx="6" style="fill:var(--bg-2);stroke:var(--accent-ink);stroke-width:1.5"/>
+              <text x="67" y="130" text-anchor="middle" style="fill:var(--ink)">phantom.rl</text>
+              <path id="l1" d="M133 125 C 220 125, 220 35, 300 35" style="fill:none;stroke:var(--line-2);stroke-width:1.5"/>
+              <path id="l2" d="M133 125 L 300 125" style="fill:none;stroke:var(--line-2);stroke-width:1.5"/>
+              <path id="l3" d="M133 125 C 220 125, 220 215, 300 215" style="fill:none;stroke:var(--line-2);stroke-width:1.5"/>
+              <rect x="300" y="10" width="218" height="50" rx="6" style="fill:var(--bg-2);stroke:var(--line-2)"/>
+              <rect x="300" y="100" width="218" height="50" rx="6" style="fill:var(--bg-2);stroke:var(--line-2)"/>
+              <rect x="300" y="190" width="218" height="50" rx="6" style="fill:var(--bg-2);stroke:var(--line-2)"/>
+              <text x="316" y="32" style="fill:var(--ink)">CLI</text><text x="316" y="50" style="fill:var(--ink-3);font-size:11.5px">relate-db, Python</text>
+              <text x="316" y="122" style="fill:var(--ink)">MCP server</text><text x="316" y="140" style="fill:var(--ink-3);font-size:11.5px">4 read-only tools</text>
+              <text x="316" y="212" style="fill:var(--ink)">Browser</text><text x="316" y="230" style="fill:var(--ink-3);font-size:11.5px">Relate WASM + OPFS</text>
+              <circle r="4" style="fill:var(--accent-ink)"><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#l1"/></animateMotion></circle>
+              <circle r="4" style="fill:var(--accent-ink)"><animateMotion dur="2.8s" begin=".6s" repeatCount="indefinite"><mpath href="#l2"/></animateMotion></circle>
+              <circle r="4" style="fill:var(--accent-ink)"><animateMotion dur="2.8s" begin="1.2s" repeatCount="indefinite"><mpath href="#l3"/></animateMotion></circle>
+            </g>
+          </svg>
+          <button class="pause" type="button" aria-label="Pause the diagram" style="position:static;margin-top:12px">Pause</button>
+        </div>
+      </div>
+      <div class="panel code">
+        <div class="bar-top"><span>queries.py · the detector route</span><button class="copy" type="button" data-copy="#q-detector">Copy</button></div>
+        <pre id="q-detector" data-cypher data-marks="-[:NEXT]-{0,5}">// every star within 5 columns of yours, season by season
+UNWIND $positions AS pos
+MATCH (:Column {key: pos.key})-[:NEXT]-{0,5}(:Column)
+      &lt;-[b:IMAGED_ON {season: pos.season}]-(p:Star)
+WHERE p.kic &lt;&gt; $kic
+RETURN p, 'column' AS via, pos.season AS season,
+       b.row - pos.row AS drow, b.col - pos.col AS dcol
+
+// then, in the same statement: does any signal on
+// those stars match your period and transit time?
+MATCH (p)-[:HAS_SIGNAL]-&gt;(ps:Signal)
+WHERE abs(ps.period * round(plong / pshort) - plong)
+      &lt; $p_sigma * sqrt(...)</pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="agents" class="band" aria-labelledby="agents-h">
+    <div class="wrap split">
+      <div>
+        <div class="head">
+          <h2 id="agents-h">An agent checks before it announces.</h2>
+          <p>Give an AI agent Phantom's MCP server and it vets a signal in two read-only calls, then names the next check. This is the verified run from 10 December 2026.</p>
+        </div>
+        <div class="panel code">
+          <div class="bar-top"><span>mcp config</span><button class="copy" type="button" data-copy="#mcp-cfg">Copy</button></div>
+          <pre id="mcp-cfg">{ "phantom": {
+    "command": "python",
+    "args": ["-m", "phantom.mcp_server"],
+    "env": { "PHANTOM_DB": "/path/to/phantom.rl" } } }</pre>
+        </div>
+      </div>
+      <div class="panel chat" data-agent>
+        <div class="app-top"><span>agent session · read-only tools</span><button class="pause" type="button" aria-label="Pause the agent transcript" style="position:static;min-height:32px">Pause</button></div>
+        <div class="log" aria-live="off"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="proof" aria-labelledby="proof-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="proof-h">Measured on 1,859 published cases.</h2>
+        <p>Kepler's DR25 catalogue traced 1,859 contaminated signals to their source. Phantom never sees those answers; it has to find each source by walking the graph.</p>
+      </div>
+      <div class="stats" data-stats></div>
+      <p class="fine">The labels come from DR25's ephemeris match, the method Phantom re-implements, so agreement shows a faithful implementation, not accuracy on new candidates. <a class="line" href="method.html">Read the method and its limits</a></p>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-h">
+    <div class="wrap split" style="align-items:start">
+      <div class="head"><h2 id="faq-h">Questions before you trust it.</h2></div>
+      <div class="faq">
+        <details><summary>Does Phantom find planets?<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>No. It screens a dip for light from another star and names the most likely source. "No known conflict" means no catalogued signal can explain the dip. It never confirms a planet.</p></div></details>
+        <details><summary>Is the data real?<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>Yes. Kepler DR25 inputs via EphemMatch (MIT) and the NASA Exoplanet Archive. A provenance script compares every input with its upstream file byte for byte and with live archive queries. <a href="https://github.com/sankalp2515/phantom/blob/main/data/PROVENANCE.md">See the audit</a>.</p></div></details>
+        <details><summary>Why does this need a graph?<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>The detector route is a chain: a star, its position each season, its column, the neighbouring columns, another star, that star's signal. In Relate it is one quantified path pattern. A sky search has no way to express it.</p></div></details>
+        <details><summary>What about TESS?<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>The schema models an instrument: modules, outputs, columns and a roll. TESS has cameras, CCDs and sectors instead, so the same shape fits with a new loader. We have not built that loader yet.</p></div></details>
+        <details><summary>Can my agent use it?<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>Yes. Install the package with the <code>mcp</code> extra and point your client at <code>python -m phantom.mcp_server</code>. All four tools are read-only and need no API key.</p></div></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="close" aria-labelledby="close-h">
+    <div class="wrap">
+      <h2 id="close-h">Free, open source, and yours to run.</h2>
+      <p class="lede" style="margin-top:18px">MIT licence. Python, MCP or this page: the same graph and the same answers.</p>
+      <div class="panel cmd"><code id="pip">pip install "phantom-vet[mcp] @ git+https://github.com/sankalp2515/phantom"</code><button class="copy" type="button" data-copy="#pip">Copy</button></div>
+      <div class="actions" style="margin-top:20px">
+        <a class="btn primary" href="app.html">Check a candidate <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn" href="https://github.com/sankalp2515/phantom">View the code on GitHub</a>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="word"><canvas data-word role="img" aria-label="Phantom"></canvas></div>
+      <footer class="foot">
+        <span>Data: Kepler DR25, NASA Exoplanet Archive. Method: Coughlin et al. 2014; Thompson et al. 2018. Built on Relate by Neo4j.</span>
+        <nav aria-label="Footer"><a href="app.html">Product</a><a href="case.html">KOI-3132.01</a><a href="method.html">Method</a><a href="https://github.com/sankalp2515/phantom">GitHub</a></nav>
+      </footer>
+    </div>
   </section>
 </main>
 
-<footer>
-  <p>Method: Coughlin et al. 2014; Thompson et al. 2018 (EphemMatch, MIT). Data: Kepler DR25 and the NASA Exoplanet Archive.
-    Graph: <a href="https://relatedb.ai">Relate by Neo4j</a> 1.6.0 (WASM), same queries as the CLI and MCP server.
-    Phantom never confirms a planet.</p>
-</footer>
-<script type="module" src="app.js"></script>
+<script type="module" src="js/home.js"></script>
 </body>
 </html>

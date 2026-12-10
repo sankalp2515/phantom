@@ -1,0 +1,251 @@
+{
+ "centre": [
+  290.6666666666655,
+  44.5
+ ],
+ "routes": [
+  {
+   "via": "sky",
+   "signal": "KOI-3132.01",
+   "target": {
+    "kic": 9541295,
+    "ra": 297.329715,
+    "dec": 46.136089,
+    "kepmag": 12.649,
+    "x": -4.624066580193793,
+    "y": 1.8306846389796219,
+    "seasons": [
+     {
+      "season": 0,
+      "module": 15,
+      "output": 1,
+      "row": 310,
+      "col": 224
+     },
+     {
+      "season": 1,
+      "module": 3,
+      "output": 1,
+      "row": 310,
+      "col": 228
+     },
+     {
+      "season": 2,
+      "module": 11,
+      "output": 1,
+      "row": 308,
+      "col": 227
+     },
+     {
+      "season": 3,
+      "module": 23,
+      "output": 1,
+      "row": 306,
+      "col": 224
+     }
+    ]
+   },
+   "source": {
+    "kic": 9541127,
+    "ra": 297.28386,
+    "dec": 46.118061,
+    "kepmag": 12.558,
+    "x": -4.593642034256345,
+    "y": 1.8099746934071723,
+    "seasons": [
+     {
+      "season": 0,
+      "module": 15,
+      "output": 1,
+      "row": 277,
+      "col": 224
+     },
+     {
+      "season": 1,
+      "module": 3,
+      "output": 1,
+      "row": 277,
+      "col": 227
+     },
+     {
+      "season": 2,
+      "module": 11,
+      "output": 1,
+      "row": 275,
+      "col": 227
+     },
+     {
+      "season": 3,
+      "module": 23,
+      "output": 1,
+      "row": 273,
+      "col": 223
+     }
+    ]
+   },
+   "sep": 132
+  },
+  {
+   "via": "optics",
+   "signal": "011911580-01",
+   "target": {
+    "kic": 11911580,
+    "ra": 290.154585,
+    "dec": 50.259689,
+    "kepmag": 13.906,
+    "x": 0.32904118502223745,
+    "y": 5.780305446155276,
+    "seasons": [
+     {
+      "season": 0,
+      "module": 24,
+      "output": 1,
+      "row": 443,
+      "col": 1100
+     },
+     {
+      "season": 1,
+      "module": 10,
+      "output": 1,
+      "row": 448,
+      "col": 1099
+     },
+     {
+      "season": 2,
+      "module": 2,
+      "output": 1,
+      "row": 449,
+      "col": 1104
+     },
+     {
+      "season": 3,
+      "module": 16,
+      "output": 1,
+      "row": 443,
+      "col": 1104
+     }
+    ]
+   },
+   "source": {
+    "kic": 3644542,
+    "ra": 291.170565,
+    "dec": 38.765209,
+    "kepmag": 8.3509998,
+    "x": -0.3948785190680701,
+    "y": -5.752926127199624,
+    "seasons": [
+     {
+      "season": 0,
+      "module": 2,
+      "output": 2,
+      "row": 461,
+      "col": 1056
+     },
+     {
+      "season": 1,
+      "module": 16,
+      "output": 2,
+      "row": 455,
+      "col": 1056
+     },
+     {
+      "season": 2,
+      "module": 24,
+      "output": 2,
+      "row": 455,
+      "col": 1061
+     },
+     {
+      "season": 3,
+      "module": 10,
+      "output": 2,
+      "row": 460,
+      "col": 1061
+     }
+    ]
+   },
+   "sep": 41461
+  },
+  {
+   "via": "column",
+   "signal": "002711606-01",
+   "target": {
+    "kic": 2711606,
+    "ra": 291.126855,
+    "dec": 37.97839,
+    "kepmag": 13.765,
+    "x": -0.3651054741898072,
+    "y": -6.549012814859787,
+    "seasons": [
+     {
+      "season": 0,
+      "module": 2,
+      "output": 1,
+      "row": 1044,
+      "col": 757
+     },
+     {
+      "season": 1,
+      "module": 16,
+      "output": 1,
+      "row": 1038,
+      "col": 757
+     },
+     {
+      "season": 2,
+      "module": 24,
+      "output": 1,
+      "row": 1038,
+      "col": 752
+     },
+     {
+      "season": 3,
+      "module": 10,
+      "output": 1,
+      "row": 1042,
+      "col": 752
+     }
+    ]
+   },
+   "source": {
+    "kic": 3339563,
+    "ra": 290.74596,
+    "dec": 38.443138,
+    "kepmag": 14.176,
+    "x": -0.06245321456697523,
+    "y": -6.079498235235575,
+    "seasons": [
+     {
+      "season": 0,
+      "module": 2,
+      "output": 1,
+      "row": 543,
+      "col": 757
+     },
+     {
+      "season": 1,
+      "module": 16,
+      "output": 1,
+      "row": 537,
+      "col": 757
+     },
+     {
+      "season": 2,
+      "module": 24,
+      "output": 1,
+      "row": 537,
+      "col": 752
+     },
+     {
+      "season": 3,
+      "module": 10,
+      "output": 1,
+      "row": 542,
+      "col": 752
+     }
+    ]
+   },
+   "sep": 1990
+  }
+ ]
+}

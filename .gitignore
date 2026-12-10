@@ -1,8 +1,10 @@
+*.pyc
+*.rl.lock
+.taste-skill/
+.tools/
 .venv/
 __pycache__/
-*.pyc
-eval/smoke.json
-*.rl.lock
-.tools/
-web/node_modules/
 analysis/*.npz
+eval/smoke.json
+web/.taste-skill/
+web/node_modules/
