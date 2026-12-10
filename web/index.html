@@ -222,7 +222,7 @@
               <rect x="300" y="100" width="218" height="50" rx="6" style="fill:var(--bg-2);stroke:var(--line-2)"/>
               <rect x="300" y="190" width="218" height="50" rx="6" style="fill:var(--bg-2);stroke:var(--line-2)"/>
               <text x="316" y="32" style="fill:var(--ink)">CLI</text><text x="316" y="50" style="fill:var(--ink-3);font-size:11.5px">relate-db, Python</text>
-              <text x="316" y="122" style="fill:var(--ink)">MCP server</text><text x="316" y="140" style="fill:var(--ink-3);font-size:11.5px">4 read-only tools</text>
+              <text x="316" y="122" style="fill:var(--ink)">MCP server</text><text x="316" y="140" style="fill:var(--ink-3);font-size:11.5px">5 read-only tools</text>
               <text x="316" y="212" style="fill:var(--ink)">Browser</text><text x="316" y="230" style="fill:var(--ink-3);font-size:11.5px">Relate WASM + OPFS</text>
               <circle r="4" style="fill:var(--accent-ink)"><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#l1"/></animateMotion></circle>
               <circle r="4" style="fill:var(--accent-ink)"><animateMotion dur="2.8s" begin=".6s" repeatCount="indefinite"><mpath href="#l2"/></animateMotion></circle>
@@ -292,7 +292,7 @@ WHERE abs(ps.period * round(plong / pshort) - plong)
         <details><summary>Is the data real?<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>Yes. Kepler DR25 inputs via EphemMatch (MIT) and the NASA Exoplanet Archive. A provenance script compares every input with its upstream file byte for byte and with live archive queries. <a href="https://github.com/sankalp2515/phantom/blob/main/data/PROVENANCE.md">See the audit</a>.</p></div></details>
         <details><summary>Why does this need a graph?<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>The detector route is a chain: a star, its position each season, its column, the neighbouring columns, another star, that star's signal. In Relate it is one quantified path pattern. A sky search has no way to express it.</p></div></details>
         <details><summary>What about TESS?<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>The schema models an instrument: modules, outputs, columns and a roll. TESS has cameras, CCDs and sectors instead, so the same shape fits with a new loader. We have not built that loader yet.</p></div></details>
-        <details><summary>Can my agent use it?<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>Yes. Install the package with the <code>mcp</code> extra and point your client at <code>python -m phantom.mcp_server</code>. All four tools are read-only and need no API key.</p></div></details>
+        <details><summary>Can my agent use it?<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>Yes. Install the package with the <code>mcp</code> extra and point your client at <code>python -m phantom.mcp_server</code>. All five tools (vet_candidate, vet_known_signal, explain_route, find_family, evidence_report) are read-only and need no API key.</p></div></details>
       </div>
     </div>
   </section>
