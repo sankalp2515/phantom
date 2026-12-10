@@ -2,7 +2,7 @@
 
 **Title:** Phantom: is that dip really from your star?
 
-**Tagline (200 chars):** Before you announce a Kepler planet candidate, Phantom walks a Relate graph of the telescope's detector to check whether the dip is another star's light, and shows the route.
+**Tagline (200 chars):** Before telescope time goes to a planet candidate, Phantom walks a Relate graph to check whether the dip is another star's light. On live TESS candidates it found six.
 
 **Try it (browser, no install, no account, no API key):** https://sankalp2515.github.io/phantom/
 - KOI-3132.01, still a NASA planet candidate: https://sankalp2515.github.io/phantom/app.html?ex=koi3132
@@ -12,6 +12,8 @@
 
 ## Pitch
 AI can find a planet-like dip in seconds. It cannot tell you whether the dip came from that star. Phantom walks a Relate graph of the Kepler telescope's detector and names the star whose light most likely made the dip, with the route it took, before anyone spends telescope time on it.
+
+**On today's candidates.** We ran it on all 5,219 open TESS Objects of Interest, the live list that the TESS follow-up network observes. Six open planet candidates have a known Gaia DR3 eclipsing binary inside the same 21″ TESS pixel. In each case the binary's period matches, its eclipses fall on the TESS transit times, and it is deep enough to make the dip. Four of the six have no follow-up light curves recorded on ExoFOP, and no ExoFOP comment names a Gaia binary. A seventh candidate sits on a Gaia eclipsing binary at twice its period. With every transit time moved by half a period, Phantom finds no such matches. Try `phantom tess --toi 3063.01`.
 
 ## Inspiration
 In November 2026 two amateurs working with OpenAI's Codex and Astra searched the Kepler and TESS archives; one search flagged more than 200 Kepler signals, and the strongest candidates went to professional astronomers for review ([OpenAI](https://openai.com/index/searching-for-distant-planets-with-astra/)). Since August 2026, ExoFOP accepts community candidates only after peer-reviewed publication ([guidelines](https://exofop.ipac.caltech.edu/tess/candidate_help.php)). A planet-like dip is easy to find. The hard question is whether it came from the star you are looking at. Kepler watched about 200,000 stars through one shared detector, and light leaks: across the sky, through the optics, and along CCD columns. NASA rejected 2,162 of Kepler's 9,564 candidates because the light came from another star. The quick check everyone uses, a bright star within a minute of arc, cannot see a detector or optics route at all: 272 of the 1,859 Kepler cases with a traced source (about 15%) came that way.
@@ -23,6 +25,7 @@ Highlights from the demo:
 - **KOI-3132.01**, still a NASA planet candidate, matches a 37%-deep eclipsing binary 132″ away in period and transit time. We then checked the Kepler light curves: KOI-3132.01's folded light curve is a scaled copy of the binary's around the whole orbit (χ² 25.6 vs 106.9 for a planet; three control stars show nothing), and NASA's pipeline had measured the dip's light 4.6″ (about 14σ) off the target. Our analysis, not a NASA disposition.
 - A signal whose source is **1,990″ away**: the two stars share a CCD column in all four observing seasons.
 - **RR Lyrae** has 336 possible echoes on 274 stars, up to 2.5° away.
+- **TESS:** TOI-3063.01, TOI-3143.01, TOI-3258.01, TOI-4870.01, TOI-4876.01 and TOI-5008.01 are open planet candidates with a Gaia eclipsing binary 4–10″ away on the same clock. For TOI-4870.01, the TESS pipeline had already seen the light shift toward a star of the same brightness. Phantom gives each one the next three transit times, so an observer knows when to check the binary. [docs/tess.md](https://github.com/sankalp2515/phantom/blob/main/docs/tess.md)
 
 ## How we built it
 The Kepler detector is a graph, so Phantom stores it as one: modules, readout outputs, and 23,155 detector columns chained by `NEXT`. Every star links to the column it landed on each season, and to its catalogued signals. Everything lives in one **Relate** single-file store (`phantom.rl`, committed).
@@ -53,7 +56,7 @@ phantom vet --signal KOI-3132.01
 Expected: `VERDICT: CONTAMINATION SUSPECTED`, source KIC 9541127, 132″ away, via Direct-PRF. `phantom report --signal KOI-3132.01` writes the shareable evidence report.
 
 ## Where the data lives
-`phantom.rl` (the Relate store) at the repository root; raw inputs in `data/` (EphemMatch DR25, MIT; NASA Exoplanet Archive) with checksums in `data/PROVENANCE.md`; the browser snapshot in `web/data/graph.json.gz`.
+`phantom.rl` (Kepler) and `tess.rl` (TESS: 8,074 TOIs and 4,534 Gaia DR3 eclipsing binaries) at the repository root; raw inputs in `data/` (EphemMatch DR25, MIT; NASA Exoplanet Archive) with checksums in `data/PROVENANCE.md`; the browser snapshot in `web/data/graph.json.gz`.
 
 ## Results
 The demo runs on published Kepler DR25 signal records, seasonal CCD assignments and NASA catalogue data. In a replay of **1,567 DR25 cases with identified parents**, Phantom put the published source first in **1,566** cases. Global period and transit-time matching with depth ranked it first in **1,514**. Detector topology and the physical checks reduced the average shortlist from **22.27 to 3.29 stars per signal**, about **85% fewer**.
@@ -68,8 +71,10 @@ The reference labels stay outside the product graph. They come from the method P
 Once the hardware is modelled as nodes, the physical question "which stars can put light on mine?" turns into a short graph walk. The answer then carries its own evidence.
 
 ## What's next
-TESS: the same schema with TESS's cameras and CCDs. About 25% of TESS prime-mission candidates turned out to be false positives at follow-up (Guerrero et al. 2021), and tools such as TRICERATOPS already model nearby stars, so Phantom's distinct contribution there would be the far-away detector routes. Plus a pixel-level centroid check for sources with no catalogued signal.
+- Share the six TESS findings with the TESS follow-up network, so they are checked before planet follow-up.
+- Model TESS's cameras and CCDs, as we did for Kepler, to find far-away detector routes there too.
+- Add a pixel-level centroid check for sources with no catalogued signal.
 
-**Built with:** Relate by Neo4j 1.6.0 (single-file store, embedded Python, WASM, OPFS, MCP), Cypher, Python, JavaScript, MCP SDK, Kepler DR25 data (EphemMatch, MIT), NASA Exoplanet Archive.
+**Built with:** Relate by Neo4j 1.6.0 (single-file store, embedded Python, WASM, OPFS, MCP), Cypher, Python, JavaScript, MCP SDK, Kepler DR25 data (EphemMatch, MIT), NASA Exoplanet Archive, ExoFOP-TESS TOI table, Gaia DR3 eclipsing binaries (ESA).
 
 **AI tools used:** Claude Code (most code and docs, under the author's direction); OpenAI Codex (review); ChatGPT and Claude (research). See README.
