@@ -55,6 +55,7 @@ Three ways to ask:
 | A new candidate | `phantom vet --kic K --period P --epoch E --depth D` | A verdict, a one-sentence reason, ranked suspected sources and the physical route |
 | A catalogued signal | `phantom vet --signal KOI-3132.01` | The same, excluding the signal itself |
 | A bright star | `phantom family --kic 7198959` | Every signal elsewhere that star may be producing. RR Lyrae explains 336 signals on 274 stars, up to 2.5° away |
+| A candidate someone else will review | `phantom report --signal KOI-3132.01 --out report.md` | A shareable [evidence report](docs/evidence-report.md): the verdict and route, detector coverage for each season, same-period signals that were checked and ruled out, uncertainty, the next check before follow-up, and provenance (graph checksum, catalogue and code versions) |
 
 Verdicts are always one of: *known signal*, *contamination suspected*, *conflicting evidence*, *insufficient evidence*, *no known conflict detected*. Phantom never says "planet". Without detector coverage it abstains instead of clearing a candidate.
 
@@ -141,6 +142,7 @@ python -m pip install -e ".[mcp,test]"          # pins relate-db==1.6.0
 phantom vet --signal KOI-3132.01                  # a current planet candidate
 phantom vet --signal 002711606-01                 # a source 1,990" away, along a CCD column
 phantom family --kic 7198959                      # RR Lyrae and its echoes
+phantom report --signal 002711606-01              # the same answer as a reproducible evidence report
 phantom vet --kic 5689121 --period 13.769448 --epoch-bjd 2455630.245431 --depth 2348 --ra 285.907827 --dec 40.941988 --kepmag 16.332
 python -m pytest -q
 ```
@@ -160,7 +162,7 @@ Run `python -m http.server -d web 8000`, then open [the detector case](http://lo
 } }
 ```
 
-Phantom's tools are `vet_candidate`, `vet_known_signal`, `explain_route` and `find_family`, all read-only. `phantom-cypher` is Relate's own server for free-form read-only Cypher over the same file.
+Phantom's tools are `vet_candidate`, `vet_known_signal`, `explain_route`, `find_family` and `evidence_report`, all read-only. `phantom-cypher` is Relate's own server for free-form read-only Cypher over the same file.
 
 See the [verified live agent demo](docs/agent-demo.md) for an absolute-path MCP setup and a prompt that lets the agent discover the likely source.
 

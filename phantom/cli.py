@@ -2,6 +2,7 @@
 
   phantom vet --kic 9541295 --period 0.53665 --epoch 131.711 --depth 42
   phantom vet --signal KOI-3132.01
+  phantom report --signal KOI-3132.01 --out koi3132-report.md
   phantom family --kic 7198959
   phantom path --kic 2711606 --source 3339563
   phantom build | eval | independent
@@ -57,6 +58,28 @@ def _print_vet(r):
     print()
 
 
+def _run_vet(con, a, ap):
+    from .vet import vet, vet_signal
+    if a.signal:
+        return vet_signal(con, a.signal)
+    if (a.kic is None and a.ra is None) or a.period is None:
+        ap.error(f"{a.cmd} needs --signal, or --period with --kic (or --ra/--dec/--kepmag)")
+    epoch = (a.epoch + BKJD_TO_INTERNAL if a.epoch is not None
+             else a.epoch_bjd + BJD_TO_INTERNAL if a.epoch_bjd is not None else None)
+    depth = a.depth / 1e6 if a.depth is not None else None
+    return vet(con, a.kic, a.period, epoch, depth, ra=a.ra, dec=a.dec, kepmag=a.kepmag)
+
+
+def _inputs(a, argv):
+    """What the user typed, with units, plus a command that regenerates the same report."""
+    keys = ("signal", "kic", "period", "epoch", "epoch_bjd", "depth", "ra", "dec", "kepmag")
+    given = {k: getattr(a, k) for k in keys if getattr(a, k) is not None}
+    args = " ".join(f"--{k.replace('_', '-')} {v}" for k, v in given.items())
+    units = {"period": "days", "epoch": "BKJD", "epoch_bjd": "BJD", "depth": "ppm", "ra": "deg", "dec": "deg"}
+    return {**given, "units": {k: u for k, u in units.items() if k in given},
+            "command": f"phantom report {args}" + (" --json" if a.json else "")}
+
+
 def main(argv=None):
     try:
         sys.stdout.reconfigure(encoding="utf-8")
@@ -67,16 +90,19 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     v = sub.add_parser("vet", help="vet a signal: is the dip from this star or another one?")
-    v.add_argument("--signal", help="an existing signal id, e.g. KOI-3132.01 or 009541295-01")
-    v.add_argument("--kic", type=int)
-    v.add_argument("--period", type=float, help="days")
-    v.add_argument("--epoch", type=float, help="transit time, BKJD")
-    v.add_argument("--epoch-bjd", type=float, help="transit time, full BJD")
-    v.add_argument("--depth", type=float, help="ppm")
-    v.add_argument("--ra", type=float, help="degrees (only for stars that were not Kepler targets)")
-    v.add_argument("--dec", type=float, help="degrees")
-    v.add_argument("--kepmag", type=float, help="Kepler magnitude")
-    v.add_argument("--json", action="store_true")
+    rp = sub.add_parser("report", help="the vetting result as a reproducible evidence report (Markdown or JSON)")
+    for x in (v, rp):
+        x.add_argument("--signal", help="an existing signal id, e.g. KOI-3132.01 or 009541295-01")
+        x.add_argument("--kic", type=int)
+        x.add_argument("--period", type=float, help="days")
+        x.add_argument("--epoch", type=float, help="transit time, BKJD")
+        x.add_argument("--epoch-bjd", type=float, help="transit time, full BJD")
+        x.add_argument("--depth", type=float, help="ppm")
+        x.add_argument("--ra", type=float, help="degrees (only for stars that were not Kepler targets)")
+        x.add_argument("--dec", type=float, help="degrees")
+        x.add_argument("--kepmag", type=float, help="Kepler magnitude")
+        x.add_argument("--json", action="store_true")
+    rp.add_argument("--out", help="write the report to this file instead of stdout")
 
     f = sub.add_parser("family", help="every echo one star may be producing")
     f.add_argument("--kic", type=int, required=True)
@@ -100,21 +126,23 @@ def main(argv=None):
     elif a.cmd == "independent":
         from .independent import main as ind
         ind(a.db)
-    elif a.cmd == "vet":
-        from .vet import vet, vet_signal
+    elif a.cmd in ("vet", "report"):
         con = _con(a.db)
-        if a.signal:
-            r = vet_signal(con, a.signal)
+        r = _run_vet(con, a, ap)
+        if a.cmd == "vet":
+            print(json.dumps(r, indent=1, default=str) if a.json else "", end="")
+            if not a.json:
+                _print_vet(r)
         else:
-            if (a.kic is None and a.ra is None) or a.period is None:
-                ap.error("vet needs --signal, or --period with --kic (or --ra/--dec/--kepmag)")
-            epoch = (a.epoch + BKJD_TO_INTERNAL if a.epoch is not None
-                     else a.epoch_bjd + BJD_TO_INTERNAL if a.epoch_bjd is not None else None)
-            depth = a.depth / 1e6 if a.depth is not None else None
-            r = vet(con, a.kic, a.period, epoch, depth, ra=a.ra, dec=a.dec, kepmag=a.kepmag)
-        print(json.dumps(r, indent=1, default=str) if a.json else "", end="")
-        if not a.json:
-            _print_vet(r)
+            from . import report
+            rep = report.build(con, r, _inputs(a, argv), a.db)
+            text = json.dumps(rep, indent=1, default=str) + "\n" if a.json else report.markdown(rep)
+            if a.out:
+                with open(a.out, "w", encoding="utf-8", newline="\n") as f:
+                    f.write(text)
+                print(f"{rep['verdict']}: report written to {a.out}")
+            else:
+                print(text, end="")
     elif a.cmd == "family":
         from .family import family
         r = family(_con(a.db), a.kic)

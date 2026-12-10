@@ -10,12 +10,14 @@ no tool can change it. For free-form Cypher over the same file, use Relate's own
 from __future__ import annotations
 
 import os
+from types import SimpleNamespace
 
 import relate
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
-from .cli import BJD_TO_INTERNAL, BKJD_TO_INTERNAL, DEFAULT_DB
+from . import report
+from .cli import BJD_TO_INTERNAL, BKJD_TO_INTERNAL, DEFAULT_DB, _inputs
 from .family import detector_path, family
 from .vet import vet, vet_signal
 
@@ -23,7 +25,7 @@ mcp = FastMCP("phantom", instructions=(
     "Phantom checks whether a Kepler transit-like signal could be light from a different star reaching the "
     "target through the sky, the optics or the detector. Call vet_candidate before reporting any new Kepler "
     "planet candidate. Verdicts are: known signal, contamination suspected, conflicting evidence, insufficient "
-    "evidence, no known conflict detected. Phantom never confirms a planet."))
+    "evidence, no known conflict detected. Phantom never confirms a planet. Call evidence_report when a person will review the result before follow-up."))
 
 _con = None
 READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
@@ -77,6 +79,30 @@ def find_family(source_kic: int, limit: int = 50) -> dict:
     f["total_echoes"] = len(f["echoes"])
     f["echoes"] = f["echoes"][:limit]
     return f
+
+
+@mcp.tool(annotations=READ_ONLY)
+def evidence_report(signal_id: str | None = None, period_days: float | None = None, kic: int | None = None,
+                    epoch_bkjd: float | None = None, epoch_bjd: float | None = None, depth_ppm: float | None = None,
+                    ra_deg: float | None = None, dec_deg: float | None = None, kepmag: float | None = None) -> dict:
+    """The vetting result as a reproducible evidence report for the person who reviews the candidate: verdict,
+    suspected source and route, per-season detector coverage (measured or estimated), same-period signals
+    that were checked and ruled out (and why), uncertainty, the next check before follow-up, and provenance
+    (graph checksum, catalogue and code versions). Give signal_id for a catalogued signal, or the same inputs
+    as vet_candidate. Returns {"report": structured fields, "markdown": shareable text}."""
+    if signal_id:
+        res = vet_signal(con(), signal_id)
+    else:
+        if period_days is None:
+            raise ValueError("give signal_id, or period_days with kic (or ra_deg/dec_deg/kepmag)")
+        epoch = (epoch_bkjd + BKJD_TO_INTERNAL if epoch_bkjd is not None
+                 else epoch_bjd + BJD_TO_INTERNAL if epoch_bjd is not None else None)
+        depth = depth_ppm / 1e6 if depth_ppm is not None else None
+        res = vet(con(), kic, period_days, epoch, depth, ra=ra_deg, dec=dec_deg, kepmag=kepmag)
+    args = SimpleNamespace(signal=signal_id, kic=kic, period=period_days, epoch=epoch_bkjd, epoch_bjd=epoch_bjd,
+                           depth=depth_ppm, ra=ra_deg, dec=dec_deg, kepmag=kepmag, json=False)
+    rep = report.build(con(), res, _inputs(args, None), os.environ.get("PHANTOM_DB", DEFAULT_DB))
+    return {"report": rep, "markdown": report.markdown(rep)}
 
 
 def main():

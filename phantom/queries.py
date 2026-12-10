@@ -67,6 +67,16 @@ RETURN c1.key AS from_column, c2.key AS to_column, length(path) AS hops,
 ORDER BY hops LIMIT 1
 """
 
+# Same-clock signals anywhere in the catalogue, with no route or geometry filter (for the evidence report's
+# "checked and ruled out" list). Uses the period index; the window is set by the caller.
+SAME_CLOCK = """
+MATCH (p:Star)-[:HAS_SIGNAL]->(s:Signal)
+WHERE s.period > $lo AND s.period < $hi AND p.kic <> $kic
+RETURN p.kic AS kic, p.ra AS ra, p.dec AS dec, p.kepmag AS kepmag,
+       s.id AS signal, s.src AS src, s.period AS period, s.epoch AS epoch, s.depth AS depth
+ORDER BY s.id
+"""
+
 # A contamination family: every signal whose light could come from one source star
 FAMILY_SOURCES = """
 MATCH (p:Star {kic: $kic})-[:HAS_SIGNAL]->(ps:Signal)
