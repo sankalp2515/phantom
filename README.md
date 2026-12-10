@@ -2,15 +2,34 @@
 
 [![ci](https://github.com/sankalp2515/phantom/actions/workflows/ci.yml/badge.svg)](https://github.com/sankalp2515/phantom/actions/workflows/ci.yml) ![Relate 1.6.0](https://img.shields.io/badge/Relate-1.6.0-0a7) ![no API key](https://img.shields.io/badge/API%20key-not%20needed-555)
 
-**Is that dip really from your star?** Before you announce a Kepler planet candidate, Phantom checks whether the dip is light from a different star reaching yours through the sky, the telescope's optics, or the detector itself, and shows you the route.
+**Is that dip really from your star?** Phantom checks a Kepler planet candidate for light from another star. It names the star whose light most likely made the dip and shows the physical route it took: across the sky, through the telescope's optics, or along a CCD column. The routes are walks over a Relate graph of the Kepler detector.
 
-Phantom is built on **Relate by Neo4j 1.6.0**. One committed `.rl` file holds a graph of the Kepler detector and the sky. The same Cypher runs in the CLI (embedded Python), in a read-only MCP server for AI agents, and in your browser (Relate WASM).
+## Try it
 
-**Try it:** run the [local browser demo](#browser-demo) without installing packages, or run `phantom vet --signal KOI-3132.01` after the CLI setup below.
+**In your browser, no install, no account, no API key:** [https://sankalp2515.github.io/phantom/](https://sankalp2515.github.io/phantom/)
+The page downloads a 2 MB snapshot and builds the graph in Relate WASM (about 10 to 20 s the first time, with a progress bar; later visits open it from the browser's storage).
+- [KOI-3132.01, still listed by NASA as a planet candidate](https://sankalp2515.github.io/phantom/app.html?ex=koi3132): contamination suspected from the eclipsing binary KIC 9541127, 132″ away.
+- [002711606-01, a dip from 1,990″ away](https://sankalp2515.github.io/phantom/app.html?ex=column): KIC 3339563, sharing a detector column in 4 of 4 seasons.
 
----
+**On the command line** (Python 3.10+; the graph is in the repo):
 
-## The problem
+```bash
+git clone https://github.com/sankalp2515/phantom && cd phantom
+python -m pip install -e .
+phantom vet --signal KOI-3132.01
+```
+
+Expected output (first lines):
+
+```
+VERDICT: CONTAMINATION SUSPECTED
+  Matches KEB-009541127-pri on KIC 9541127 (1:1 period, 0.333 / 0.125 sigma) through Direct-PRF, 132" away. (KIC 9541295 already lists 009541295-01 at this period.)
+
+  Suspected source: KIC 9541127 (KEB-009541127-pri, Kp 12.56), 132" away
+  Route: Direct-PRF: its light spreads across the sky onto your star
+```
+
+## Use case
 
 A transit is a small dip in a star's brightness. Kepler measured about 200,000 stars through one shared set of 42 CCDs, and light does not stay where it belongs:
 
@@ -28,17 +47,12 @@ The problem is back. In November 2026, [two amateurs working with OpenAI's Codex
 - Follow-up observers deciding which candidates deserve a night of telescope time.
 - Planet Hunters volunteers who want to know why a promising dip was ruled out.
 
-## What Phantom does
 
-```
-phantom vet --kic 9541295 --period 0.53665 --epoch 131.711 --depth 42
+**The relationships that matter** are physical ones: which stars land on the same CCD column in each of Kepler's four roll positions, which readout outputs share electronics, which positions mirror through the optics, and which stars' light reaches each other on the sky. Then, for each star reached, whether its catalogued signal has the same period and transit time.
 
-VERDICT: CONTAMINATION SUSPECTED
-  Matches KEB-009541127-pri on KIC 9541127 (1:1 period, 0.261 / 0.28 sigma) through Direct-PRF, 132" away.
-  Suspected source: KIC 9541127 (an eclipsing binary, Kp 12.56)
-```
+### What Phantom finds
 
-That is **KOI-3132.01, which the NASA Exoplanet Archive still lists as a planet candidate.** Its period and transit time match a 37%-deep eclipsing binary 132″ away, and Kepler's 2018 catalogue already named that binary as the source of two neighbouring false positives.
+The command in [Try it](#try-it) checks **KOI-3132.01, which the NASA Exoplanet Archive still lists as a planet candidate.** Its period and transit time match a 37%-deep eclipsing binary 132″ away, and Kepler's 2018 catalogue already named that binary as the source of two neighbouring false positives.
 
 We then checked the Kepler data itself ([full write-up](docs/koi3132.md)):
 - KOI-3132.01's folded light curve is a scaled copy of the binary's around the whole orbit, including the brightness changes between eclipses that a planet cannot produce. A planet model fits with χ² 106.9; the scaled binary fits with χ² 25.6. Three unrelated control stars show nothing.
@@ -57,11 +71,25 @@ Three ways to ask:
 | A bright star | `phantom family --kic 7198959` | Every signal elsewhere that star may be producing. RR Lyrae explains 336 signals on 274 stars, up to 2.5° away |
 | A candidate someone else will review | `phantom report --signal KOI-3132.01 --out report.md` | A shareable [evidence report](docs/evidence-report.md): the verdict and route, detector coverage for each season, same-period signals that were checked and ruled out, uncertainty, the next check before follow-up, and provenance (graph checksum, catalogue and code versions) |
 
-Verdicts are always one of: *known signal*, *contamination suspected*, *conflicting evidence*, *insufficient evidence*, *no known conflict detected*. Phantom never says "planet". Without detector coverage it abstains instead of clearing a candidate.
+Verdicts are always one of: *known signal*, *contamination suspected*, *conflicting evidence*, *insufficient evidence*, *no known conflict detected*. Phantom never says "planet". Without detector coverage it abstains instead of clearing a candidate. *Known signal* needs the period **and** the transit time to match a signal already catalogued on the same star; a period-only match is reported as a lead that asks for the epoch.
 
 ## How it uses Relate
 
-**Storage mode: a single `.rl` file** (`phantom.rl`, 54 MB, committed). It is opened read-only by the CLI, the MCP server and `relate serve`. The browser loads the same graph from a 2 MB snapshot into Relate WASM and keeps it in **OPFS**, so the second visit opens instantly.
+- **Mode: single file.** `phantom.rl` (54 MB) is committed to the repository.
+- **Why this mode:** the whole vetting graph ships with the code, so a judge, a CI run or an agent opens the exact graph we evaluated, with no build step and no server. The CLI, the MCP server and `relate serve` open it **read-only**, so nothing a user or agent does can change it. The file is portable across machines and checksummed in every evidence report (`sha256 adc004b8f5e8b31d`).
+- **In the browser:** Relate WASM cannot open a `.rl` file directly, so the page builds the same graph from `web/data/graph.json.gz` (exported from `phantom.rl` by `python -m phantom.export`) inside one transaction, then keeps it in the browser's OPFS storage. A parity test checks that the browser and the CLI give the same verdicts.
+- **What the graph models:**
+
+```
+```
+(:Module)-[:HAS_OUTPUT]->(:Output)                      Kepler's 21 modules, 84 readout outputs
+(:Column {module, col})-[:NEXT]->(:Column)              23,155 detector columns, chained per module
+(:Star {kic, ra, dec, kepmag, loc: point})-[:IMAGED_ON {season, module, channel, output, row, col}]->(:Column)
+(:Star)-[:HAS_SIGNAL]->(:Signal {id, src, period, epoch, depth, duration})
+```
+
+19,803 stars, 48,790 signals (DR25 threshold-crossing events, KOIs, Kepler and ground-based eclipsing binaries), 77,792 seasonal detector positions. **The answer key is never in the graph.** It lives in `data/eval/` and only the evaluator reads it.
+```
 
 **Why a graph:** the Kepler detector *is* a graph. The question "which stars can put light on mine?" is a walk:
 
@@ -74,6 +102,7 @@ MATCH (p)-[:HAS_SIGNAL]->(s:Signal) ...
 
 Stars move to a different module every season as the spacecraft rolls. A source that shares your star's column in all four seasons is a strong suspect. Finding it takes a quantified path over hardware nodes, not a radius search. The same query unions two more routes: sky neighbours from the **point index** (`point.distance` on `Star.loc`) and the mirrored position through the field centre (`point.withinBBox`). The period and transit-time test runs in the same Cypher statement, with the published DR25 tolerances.
 
+
 | Relate feature | Where Phantom uses it, and why |
 |---|---|
 | Single-file `.rl` store | The whole vetting graph ships with the repo. Judges and agents open it read-only. |
@@ -85,16 +114,52 @@ Stars move to a different module every season as the spacecraft rolls. A source 
 | `relate serve --mcp --read-only` | Raw read-only Cypher for agents, next to Phantom's typed tools. There is no write tool. |
 | `PROFILE` | One click in the browser shows the plan for the answer you are looking at. |
 
-## The graph
 
-```
-(:Module)-[:HAS_OUTPUT]->(:Output)                      Kepler's 21 modules, 84 readout outputs
-(:Column {module, col})-[:NEXT]->(:Column)              23,155 detector columns, chained per module
-(:Star {kic, ra, dec, kepmag, loc: point})-[:IMAGED_ON {season, module, channel, output, row, col}]->(:Column)
-(:Star)-[:HAS_SIGNAL]->(:Signal {id, src, period, epoch, depth, duration})
+## Setup and run
+
+The browser demo needs nothing installed: [https://sankalp2515.github.io/phantom/](https://sankalp2515.github.io/phantom/). For everything else, run these from the repository root (Python 3.10+, no API key):
+
+```bash
+python -m venv .venv
+source .venv/bin/activate                     # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -e ".[mcp,test]"          # pins relate-db==1.6.0
+
+phantom vet --signal KOI-3132.01                  # a current planet candidate
+phantom vet --signal 002711606-01                 # a source 1,990" away, along a CCD column
+phantom family --kic 7198959                      # RR Lyrae and its echoes
+phantom report --signal 002711606-01              # the same answer as a shareable evidence report
+phantom vet --kic 11904151 --period 0.83749133 --epoch 131.574756 --depth 192   # Kepler-10 b: known signal
+python -m pytest -q
 ```
 
-19,803 stars, 48,790 signals (DR25 threshold-crossing events, KOIs, Kepler and ground-based eclipsing binaries), 77,792 seasonal detector positions. **The answer key is never in the graph.** It lives in `data/eval/` and only the evaluator reads it.
+Run `npm --prefix web ci` before pytest to include the Node-based browser/CLI parity tests. To serve the site locally: `python -m http.server -d web 8000`, then open `http://localhost:8000/app.html?ex=column`.
+
+**MCP for agents** (Claude Desktop, Claude Code, any MCP client):
+
+```json
+{ "mcpServers": {
+    "phantom": { "command": "phantom-mcp" },
+    "phantom-cypher": { "command": "relate", "args": ["serve", "--mcp", "stdio", "--database", "phantom.rl", "--read-only"] }
+} }
+```
+
+Phantom's tools are `vet_candidate`, `vet_known_signal`, `explain_route`, `find_family` and `evidence_report`, all read-only. `phantom-cypher` is Relate's own server for free-form read-only Cypher over the same file.
+
+See the [verified live agent demo](docs/agent-demo.md) for an absolute-path MCP setup and a prompt that lets the agent discover the likely source.
+
+**Rebuild the graph from the raw inputs:** `phantom build` (15 s), then `python -m phantom.export` to regenerate the browser snapshot and `web/queries.js` from `phantom/queries.py`.
+
+
+## Where the data lives
+
+| Path | What | Source and licence |
+|---|---|---|
+| `phantom.rl` | The Relate store (single file) | Built by `phantom build` |
+| `data/ephemmatch/` | DR25 TCEs, KOIs, eclipsing binaries, per-season CCD positions | [Pinned EphemMatch source](https://github.com/JeffLCoughlin/EphemMatch/tree/9178ff30c5916d3459c63a222abf6f6f42cd713b), MIT (licence included) |
+| `data/eval/` | DR25 contamination results (answer key, never loaded into the graph) | EphemMatch, MIT |
+| `data/nasa/` | Kepler KOI dispositions; positions of the 200,038 Kepler DR25 targets | [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu), public |
+| `web/data/graph.json.gz` | Browser snapshot of `phantom.rl` | `python -m phantom.export` |
+
 
 ## Does it work?
 
@@ -130,53 +195,6 @@ Phantom can only name a source that has a catalogued signal. A false positive ca
 
 Reproduce everything: `python -m phantom eval` (about 10 minutes) and `python -m phantom independent`.
 
-## Setup
-
-Requires Python 3.10+. Clone with `git clone https://github.com/sankalp2515/phantom && cd phantom`. Install dependencies once. The CLI, browser graph, and MCP server use bundled data and require no API key. Run these commands from the repository root:
-
-```bash
-python -m venv .venv
-source .venv/bin/activate                     # Windows PowerShell: .venv\Scripts\Activate.ps1
-python -m pip install -e ".[mcp,test]"          # pins relate-db==1.6.0
-
-phantom vet --signal KOI-3132.01                  # a current planet candidate
-phantom vet --signal 002711606-01                 # a source 1,990" away, along a CCD column
-phantom family --kic 7198959                      # RR Lyrae and its echoes
-phantom report --signal 002711606-01              # the same answer as a reproducible evidence report
-phantom vet --kic 5689121 --period 13.769448 --epoch-bjd 2455630.245431 --depth 2348 --ra 285.907827 --dec 40.941988 --kepmag 16.332
-python -m pytest -q
-```
-
-Run `npm --prefix web ci` before pytest to include the Node-based browser/CLI parity test. Node.js is optional for the browser demo itself.
-
-### Browser demo
-
-Run `python -m http.server -d web 8000`, then open [the detector case](http://localhost:8000/?ex=column). The first visit builds the bundled graph in Relate WASM, then OPFS keeps it. Chrome built the graph in about 16 seconds on the machine used for the clean-checkout review.
-
-**MCP for agents** (Claude Desktop, Claude Code, any MCP client):
-
-```json
-{ "mcpServers": {
-    "phantom": { "command": "phantom-mcp" },
-    "phantom-cypher": { "command": "relate", "args": ["serve", "--mcp", "stdio", "--database", "phantom.rl", "--read-only"] }
-} }
-```
-
-Phantom's tools are `vet_candidate`, `vet_known_signal`, `explain_route`, `find_family` and `evidence_report`, all read-only. `phantom-cypher` is Relate's own server for free-form read-only Cypher over the same file.
-
-See the [verified live agent demo](docs/agent-demo.md) for an absolute-path MCP setup and a prompt that lets the agent discover the likely source.
-
-**Rebuild the graph from the raw inputs:** `phantom build` (15 s), then `python -m phantom.export` to regenerate the browser snapshot and `web/queries.js` from `phantom/queries.py`.
-
-## Where the data lives
-
-| Path | What | Source and licence |
-|---|---|---|
-| `phantom.rl` | The Relate store (single file) | Built by `phantom build` |
-| `data/ephemmatch/` | DR25 TCEs, KOIs, eclipsing binaries, per-season CCD positions | [Pinned EphemMatch source](https://github.com/JeffLCoughlin/EphemMatch/tree/9178ff30c5916d3459c63a222abf6f6f42cd713b), MIT (licence included) |
-| `data/eval/` | DR25 contamination results (answer key, never loaded into the graph) | EphemMatch, MIT |
-| `data/nasa/` | Kepler KOI dispositions; positions of the 200,038 Kepler DR25 targets | [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu), public |
-| `web/data/graph.json.gz` | Browser snapshot of `phantom.rl` | `python -m phantom.export` |
 
 ## Limits
 
@@ -186,9 +204,12 @@ See the [verified live agent demo](docs/agent-demo.md) for an absolute-path MCP 
 - **Estimated positions** for uncatalogued stars can land on the wrong readout output near CCD edges (1.6% of placements in tests).
 - **Relate limits we hit:** the browser cannot open a `.rl` file directly, so it loads a snapshot. The first build in WASM takes 15 to 25 s. Pinned to `relate-db==1.6.0` and `@relate/relate-wasm@1.6.0`.
 
-## Credits and disclosure
 
-- Method: Coughlin et al. 2014, AJ 147, 119; Thompson et al. 2018, ApJS 235, 38 (EphemMatch, MIT). Phantom re-implements their matching rules as Cypher over a detector graph and adds the graph, the routes, families, uncatalogued-star placement, the browser and the agent tools.
-- Data: NASA Exoplanet Archive; Kepler DR25 via EphemMatch.
-- **AI assistance:** this project was built with Claude Code (Anthropic), which wrote most of the code and documentation under the author's direction, and was reviewed with OpenAI Codex. The research and idea selection used ChatGPT and Claude. All results in this README come from the committed scripts.
-- Licence: MIT. The redistributed EphemMatch data keeps its MIT licence (`data/ephemmatch/LICENSE-EphemMatch-MIT`).
+## Relate capabilities, data, tools and AI
+
+- **Relate capabilities used:** single-file `.rl` store opened read-only; embedded Python (`relate-db` 1.6.0); Relate WASM (`@relate/relate-wasm` 1.6.0) with OPFS persistence and transactions; quantified path patterns; the point index with `point.distance` and `point.withinBBox`; `CALL { … UNION ALL … }` subqueries; `PROFILE`; `relate serve --mcp --read-only`.
+- **Data sources:** Kepler DR25 TCEs, KOIs and eclipsing binaries with per-season CCD positions via [EphemMatch](https://github.com/JeffLCoughlin/EphemMatch/tree/9178ff30c5916d3459c63a222abf6f6f42cd713b) (MIT); NASA Exoplanet Archive KOI dispositions and Kepler target positions; Kepler light curves from MAST for the KOI-3132.01 analysis (via lightkurve). Checksums: [`data/PROVENANCE.md`](data/PROVENANCE.md).
+- **Third-party tools:** Python, `relate-db`, `@relate/relate-wasm`, the `mcp` Python SDK, pytest, Node.js (parity tests only), lightkurve and matplotlib (optional analysis extra), Google Fonts (Archivo, Instrument Sans, JetBrains Mono), GitHub Pages and GitHub Actions.
+- **Optional runtime AI via MCP:** Phantom itself calls no model and needs no key. Any MCP client (Claude Desktop, Claude Code, Codex) can use its read-only tools with the client's own model; see the [recorded agent run](docs/agent-demo.md).
+- **AI-assisted development:** built with Claude Code (Anthropic), which wrote most of the code and documentation under the author's direction, and reviewed with OpenAI Codex. Research and idea selection used ChatGPT and Claude. Every number in this README comes from the committed scripts.
+- **Method and licence:** Coughlin et al. 2014, AJ 147, 119; Thompson et al. 2018, ApJS 235, 38. Phantom re-implements their matching rules as Cypher over a detector graph and adds the graph, the routes, families, uncatalogued-star placement, the evidence report, the browser app and the agent tools. MIT licence; the redistributed EphemMatch data keeps its MIT licence (`data/ephemmatch/LICENSE-EphemMatch-MIT`).
