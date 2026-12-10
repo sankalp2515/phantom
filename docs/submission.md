@@ -5,7 +5,7 @@
 **Tagline (200 chars):** Before you announce a Kepler planet candidate, Phantom walks a Relate graph of the telescope's detector to check whether the dip is another star's light, and shows the route.
 
 ## Inspiration
-In November 2026 amateurs working with AI agents reported hundreds of new transit signals mined from the Kepler archive. A planet-like dip is easy to find. The hard question is whether it came from the star you are looking at. Kepler watched about 200,000 stars through one shared detector, and light leaks: across the sky, through the optics, and along CCD columns. NASA rejected 2,162 of Kepler's 9,564 candidates because the light came from another star. The quick check everyone uses, a bright star within a minute of arc, cannot see a detector or optics route at all.
+In November 2026 two amateurs working with OpenAI's Codex and Astra searched the Kepler and TESS archives; one search flagged more than 200 Kepler signals, and the strongest candidates went to professional astronomers for review ([OpenAI](https://openai.com/index/searching-for-distant-planets-with-astra/)). Since August 2026, ExoFOP accepts community candidates only after peer-reviewed publication ([guidelines](https://exofop.ipac.caltech.edu/tess/candidate_help.php)). A planet-like dip is easy to find. The hard question is whether it came from the star you are looking at. Kepler watched about 200,000 stars through one shared detector, and light leaks: across the sky, through the optics, and along CCD columns. NASA rejected 2,162 of Kepler's 9,564 candidates because the light came from another star. The quick check everyone uses, a bright star within a minute of arc, cannot see a detector or optics route at all: 272 of the 1,859 Kepler cases with a traced source (about 15%) came that way.
 
 ## What it does
 Give Phantom a candidate (KIC, period, transit time, depth) and it returns one of five verdicts: known signal, contamination suspected, conflicting evidence, insufficient evidence, or no known conflict detected. It gives a one-sentence reason, the ranked suspected source stars, and the physical route: sky, reflection, a shared CCD column, or readout cross-talk. It never says "planet", and it abstains when it lacks detector coverage. It also works backwards: give it a bright star and it lists every signal elsewhere that star may be producing.
@@ -43,7 +43,7 @@ The reference labels stay outside the product graph. They come from the method P
 Once the hardware is modelled as nodes, the physical question "which stars can put light on mine?" turns into a short graph walk. The answer then carries its own evidence.
 
 ## What's next
-TESS: the same schema with TESS's cameras and CCDs, for the 4,800 TESS candidates still waiting for follow-up. Plus a pixel-level centroid check for sources with no catalogued signal.
+TESS: the same schema with TESS's cameras and CCDs. About 25% of TESS prime-mission candidates turned out to be false positives at follow-up (Guerrero et al. 2021), and tools such as TRICERATOPS already model nearby stars, so Phantom's distinct contribution there would be the far-away detector routes. Plus a pixel-level centroid check for sources with no catalogued signal.
 
 **Built with:** Relate by Neo4j 1.6.0 (single-file store, embedded Python, WASM, OPFS, MCP), Cypher, Python, JavaScript, MCP SDK, Kepler DR25 data (EphemMatch, MIT), NASA Exoplanet Archive.
 
