@@ -157,7 +157,7 @@
   "This is a screen with DR25's published tolerances, not a light-curve fit or a NASA disposition."
  ],
  "next_checks": [
-  "Measure the in-transit centroid shift or difference image in the target pixel files. If KIC 9541127 is the source, the in-transit light moves toward it: position angle 240 deg, 132\" away.",
+  "Reconstruct in-transit difference images from the target pixel files (or measure the centroid shift). If KIC 9541127 is the source, the in-transit light moves toward it: position angle 240 deg, 132\" away.",
   "Fold KIC 9541127's light curve on the candidate's period and epoch; check whether the candidate's dip is a scaled copy of its eclipse, including any out-of-eclipse variation.",
   "Only if both checks fail to implicate it: proceed to follow-up of the target itself."
  ],
@@ -173,7 +173,7 @@
   "software": {
    "phantom": "0.1.0 (source checkout)",
    "relate": "1.6.0",
-   "code_revision": "98b554e92941"
+   "code_revision": "6dd7148d39e1"
   }
  }
 }

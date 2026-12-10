@@ -157,7 +157,7 @@
   "This is a screen with DR25's published tolerances, not a light-curve fit or a NASA disposition."
  ],
  "next_checks": [
-  "KIC 3339563 is 1990\" away, outside the target's aperture, so a centroid shift will not point at it. Look instead in the target pixel files for the dip lying along the shared detector column (seasons 0, 1, 2, 3) rather than centred on the target.",
+  "Check the target pixels at KIC 3339563's eclipse times. It is 1990\" away, outside the target's aperture, so a centroid shift will not point at it; look for the dip lying along the shared detector column (seasons 0, 1, 2, 3) rather than centred on the target.",
   "Fold KIC 3339563's light curve on the candidate's period and epoch and compare eclipse shape and duration with the candidate's dip.",
   "The stars share a column in every season with a position, so a season-by-season depth comparison cannot separate the two explanations here."
  ],
@@ -173,7 +173,7 @@
   "software": {
    "phantom": "0.1.0 (source checkout)",
    "relate": "1.6.0",
-   "code_revision": "98b554e92941"
+   "code_revision": "6dd7148d39e1"
   }
  }
 }

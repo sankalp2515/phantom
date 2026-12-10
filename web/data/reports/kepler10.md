@@ -1,6 +1,6 @@
 # Phantom evidence report: KOI-72.01
 
-**Verdict: known signal.** No contaminating source found; KIC 11904151 already lists 011904151-02 at this period.
+**Verdict: known signal.** No contaminating source found; KIC 11904151 already lists 011904151-02 at this period and transit time.
 
 ## What was asked
 - Period 0.83749133 d; epoch 131.574756 BKJD; depth 192.0 ppm
@@ -35,5 +35,5 @@ No other catalogued signal lies within 10 sigma of this period (1:1 only).
 - Graph: `phantom.rl` sha256 adc004b8f5e8b31d..., 19,803 stars, 48,790 signals
 - Catalogues: Kepler DR25 TCEs, KOIs and eclipsing binaries via EphemMatch @ 9178ff3 (MIT); NASA Exoplanet Archive snapshots. Checksums: data/PROVENANCE.md
 - Method: DR25 ephemeris matching (Coughlin et al. 2014; Thompson et al. 2018, A.6): period and epoch within 5 sigma, up to 50:1 harmonics, +/-5 detector columns, brightness-scaled light-spread radius
-- Software: phantom 0.1.0 (source checkout), relate-db 1.6.0, code 98b554e92941
+- Software: phantom 0.1.0 (source checkout), relate-db 1.6.0, code 6dd7148d39e1
 - Reproduce: `phantom report --signal KOI-72.01`

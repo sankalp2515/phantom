@@ -40,7 +40,7 @@
 - This is a screen with DR25's published tolerances, not a light-curve fit or a NASA disposition.
 
 ## Next check before committing follow-up time
-1. KIC 3339563 is 1990" away, outside the target's aperture, so a centroid shift will not point at it. Look instead in the target pixel files for the dip lying along the shared detector column (seasons 0, 1, 2, 3) rather than centred on the target.
+1. Check the target pixels at KIC 3339563's eclipse times. It is 1990" away, outside the target's aperture, so a centroid shift will not point at it; look for the dip lying along the shared detector column (seasons 0, 1, 2, 3) rather than centred on the target.
 2. Fold KIC 3339563's light curve on the candidate's period and epoch and compare eclipse shape and duration with the candidate's dip.
 3. The stars share a column in every season with a position, so a season-by-season depth comparison cannot separate the two explanations here.
 
@@ -48,5 +48,5 @@
 - Graph: `phantom.rl` sha256 adc004b8f5e8b31d..., 19,803 stars, 48,790 signals
 - Catalogues: Kepler DR25 TCEs, KOIs and eclipsing binaries via EphemMatch @ 9178ff3 (MIT); NASA Exoplanet Archive snapshots. Checksums: data/PROVENANCE.md
 - Method: DR25 ephemeris matching (Coughlin et al. 2014; Thompson et al. 2018, A.6): period and epoch within 5 sigma, up to 50:1 harmonics, +/-5 detector columns, brightness-scaled light-spread radius
-- Software: phantom 0.1.0 (source checkout), relate-db 1.6.0, code 98b554e92941
+- Software: phantom 0.1.0 (source checkout), relate-db 1.6.0, code 6dd7148d39e1
 - Reproduce: `phantom report --signal 002711606-01`

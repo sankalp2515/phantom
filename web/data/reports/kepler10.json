@@ -17,7 +17,7 @@
   "target_in_graph": true
  },
  "verdict": "known signal",
- "why": "No contaminating source found; KIC 11904151 already lists 011904151-02 at this period.",
+ "why": "No contaminating source found; KIC 11904151 already lists 011904151-02 at this period and transit time.",
  "suspected_source": null,
  "coverage": {
   "seasons": [
@@ -87,7 +87,7 @@
   "software": {
    "phantom": "0.1.0 (source checkout)",
    "relate": "1.6.0",
-   "code_revision": "98b554e92941"
+   "code_revision": "6dd7148d39e1"
   }
  }
 }
