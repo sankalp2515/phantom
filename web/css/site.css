@@ -334,6 +334,9 @@ a.card:hover { border-color: var(--line-2); }
 .data-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .data-table th, .data-table td { text-align: right; padding: 12px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .data-table th:first-child, .data-table td:first-child { text-align: left; padding-left: 0; }
+.data-table.text td, .data-table.text th { text-align: left; vertical-align: top; }
+.data-table.text td { line-height: 1.55; }
+.data-table.text td:first-child { white-space: nowrap; padding-right: 24px; }
 .data-table th { font: 500 12px/1.4 var(--f-mono); color: var(--ink-3); }
 .data-table tr.us td { font-weight: 600; color: var(--ink); }
 .data-table td { color: var(--ink-2); }

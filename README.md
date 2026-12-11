@@ -19,6 +19,20 @@ The page downloads a snapshot and builds the graph in Relate WASM, once per brow
 
 One command reproduces the first case from a clone: `phantom vet --signal 002711606-01` (setup below).
 
+### For judges: where each criterion is answered
+
+Also on the site: [For judges](https://sankalp2515.github.io/phantom/judges.html).
+
+| Criterion | Where |
+|---|---|
+| Relate and connected context (30) | [How it uses Relate](#how-it-uses-relate): the detector as a graph, one Cypher statement with a quantified path over `NEXT`, the point index and `point.withinBBox`; two single-file stores opened read-only by the CLI, the MCP server and `relate serve --mcp`; Relate WASM + OPFS in the browser. **Agent test ([pre-registered](eval/agent_ab/PREREG.md)):** a Claude agent with only Phantom's MCP tools named the published source in **18 of 20** held-out signals (8 of 8 along a CCD column), against **8 of 20** with web search, in a median 8.9 s against 46.2 s ([results](eval/agent_ab/RESULTS.md)). |
+| Functionality (25) | The three live cases above; `phantom verify` (22 checks, a few seconds); 51 Python tests, browser/CLI parity, 38 Playwright checks ([evaluation](docs/evaluation.md)). |
+| Usefulness (20) | [Six TESS contamination leads](docs/tess.md) with a [watchlist of transit times](docs/tess-watchlist.csv); TESS's light curve shows TOI-3063.01's alternating eclipses (5σ); [KOI-3132.01](docs/koi3132.md). |
+| Documentation (15) | This README follows the hackathon template; every command shows its expected output. |
+| Creativity (10) | The telescope's hardware as graph nodes: light 1,990″ along a CCD column, invisible to any sky search. |
+
+**Check every claim in one command:** `phantom verify` re-runs the headline answers, the epoch regression, the six TESS leads with their half-period controls and the store checksums (22 checks).
+
 Each answer opens on the **graph walk**: the subgraph Relate traversed for that answer, drawn from the query rows as they come back. It shows one lane per observing season (`IMAGED_ON` to the star's column), the `NEXT` chain five columns each way, the stars on it, the sky neighbours within light-spread reach, the stars whose `:Signal` matches, and the look-alikes ruled out, each with its reason. Hover any node to see its properties. **Around the star** moves the same nodes to their true sky positions, and **Kepler field** shows all 19,803 stars. Your own inputs get a shareable link (`app.html?kic=…&period=…&epoch=…`, or `?signal=…`).
 
 **On the command line** (Python 3.10+; the graph is in the repo):
@@ -159,6 +173,7 @@ phantom vet --signal 002711606-01                 # a source 1,990" away, along 
 phantom family --kic 7198959                      # RR Lyrae and its echoes
 phantom report --signal 002711606-01              # the same answer as a shareable evidence report
 phantom vet --kic 11904151 --period 0.83749133 --epoch 131.574756 --depth 192   # Kepler-10 b: known signal
+phantom verify                                    # 22 checks of the README's claims, a few seconds
 python -m pytest -q
 ```
 

@@ -147,8 +147,12 @@ def main(argv=None):
     sub.add_parser("build", help="rebuild phantom.rl from data/ephemmatch")
     sub.add_parser("eval", help="culprit recovery vs cone-search baselines")
     sub.add_parser("independent", help="check against NASA dispositions and centroid flags")
+    sub.add_parser("verify", help="recheck the README's claims against your copy of the graphs (about 20 s)")
     a = ap.parse_args(argv)
 
+    if a.cmd == "verify":
+        from .verify import run as verify
+        sys.exit(0 if verify(a.db) else 1)
     if a.cmd == "tess-build":
         from .tess import build as tb
         print(tb())

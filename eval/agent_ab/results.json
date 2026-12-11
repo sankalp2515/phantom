@@ -1,0 +1,721 @@
+{
+ "prompt": "Kepler threshold-crossing event {signal} on KIC {kic} (period {period_d} days) is a suspected false positive: its dip may be light from another star. Identify the Kepler star (KIC number) whose light most likely caused it. End your answer with exactly one line: SOURCE: KIC <number>, or SOURCE: UNKNOWN if you cannot tell.",
+ "arms": {
+  "graph": "--tools  --allowedTools mcp__phantom",
+  "web": "--tools WebSearch,WebFetch --allowedTools WebSearch,WebFetch"
+ },
+ "summary": {
+  "graph": {
+   "correct": 18,
+   "n": 20,
+   "by_mechanism": {
+    "Direct-PRF": "9/10",
+    "Col-Anomaly": "8/8",
+    "Cross-Talk": "1/2"
+   },
+   "wrong_named": 1,
+   "unknown": 1,
+   "errors": 0,
+   "median_seconds": 8.9,
+   "total_cost_usd": 0.42,
+   "mean_tool_calls": 1.1
+  },
+  "web": {
+   "correct": 8,
+   "n": 20,
+   "by_mechanism": {
+    "Direct-PRF": "5/10",
+    "Col-Anomaly": "3/8",
+    "Cross-Talk": "0/2"
+   },
+   "wrong_named": 5,
+   "unknown": 6,
+   "errors": 1,
+   "median_seconds": 46.2,
+   "total_cost_usd": 1.8,
+   "mean_tool_calls": 8.1
+  }
+ },
+ "rows": [
+  {
+   "signal": "006543645-01",
+   "kic": 6543645,
+   "mechanism": "Direct-PRF",
+   "sep_arcsec": 45.0,
+   "answer_kic": 6543682,
+   "graph": {
+    "answer": 6543674,
+    "said_unknown": false,
+    "tool_calls": 1,
+    "tools": [
+     "mcp__phantom__vet_known_signal"
+    ],
+    "seconds": 14.2,
+    "cost_usd": 0.030669000000000002,
+    "error": false,
+    "model": null,
+    "correct": false
+   },
+   "web": {
+    "answer": null,
+    "said_unknown": true,
+    "tool_calls": 3,
+    "tools": [
+     "WebFetch",
+     "WebSearch"
+    ],
+    "seconds": 20.0,
+    "cost_usd": 0.0670625,
+    "error": false,
+    "model": null,
+    "correct": false
+   }
+  },
+  {
+   "signal": "007031448-01",
+   "kic": 7031448,
+   "mechanism": "Direct-PRF",
+   "sep_arcsec": 1229.2,
+   "answer_kic": 7198959,
+   "graph": {
+    "answer": 7198959,
+    "said_unknown": false,
+    "tool_calls": 1,
+    "tools": [
+     "mcp__phantom__vet_known_signal"
+    ],
+    "seconds": 8.7,
+    "cost_usd": 0.0248993,
+    "error": false,
+    "model": null,
+    "correct": true
+   },
+   "web": {
+    "answer": 7198881,
+    "said_unknown": false,
+    "tool_calls": 9,
+    "tools": [
+     "WebFetch",
+     "WebSearch"
+    ],
+    "seconds": 69.7,
+    "cost_usd": 0.12803710000000001,
+    "error": false,
+    "model": null,
+    "correct": false
+   }
+  },
+  {
+   "signal": "006891543-01",
+   "kic": 6891543,
+   "mechanism": "Direct-PRF",
+   "sep_arcsec": 25.0,
+   "answer_kic": 6891512,
+   "graph": {
+    "answer": 6891512,
+    "said_unknown": false,
+    "tool_calls": 1,
+    "tools": [
+     "mcp__phantom__vet_known_signal"
+    ],
+    "seconds": 9.1,
+    "cost_usd": 0.0194687,
+    "error": false,
+    "model": null,
+    "correct": true
+   },
+   "web": {
+    "answer": 6891512,
+    "said_unknown": false,
+    "tool_calls": 7,
+    "tools": [
+     "WebFetch",
+     "WebSearch"
+    ],
+    "seconds": 35.1,
+    "cost_usd": 0.0799289,
+    "error": false,
+    "model": null,
+    "correct": true
+   }
+  },
+  {
+   "signal": "004284980-01",
+   "kic": 4284980,
+   "mechanism": "Direct-PRF",
+   "sep_arcsec": 53.4,
+   "answer_kic": 4285087,
+   "graph": {
+    "answer": 4285087,
+    "said_unknown": false,
+    "tool_calls": 1,
+    "tools": [
+     "mcp__phantom__vet_known_signal"
+    ],
+    "seconds": 7.6,
+    "cost_usd": 0.0179645,
+    "error": false,
+    "model": null,
+    "correct": true
+   },
+   "web": {
+    "answer": 4285087,
+    "said_unknown": false,
+    "tool_calls": 7,
+    "tools": [
+     "WebFetch",
+     "WebSearch"
+    ],
+    "seconds": 35.6,
+    "cost_usd": 0.0707468,
+    "error": false,
+    "model": null,
+    "correct": true
+   }
+  },
+  {
+   "signal": "005308387-01",
+   "kic": 5308387,
+   "mechanism": "Direct-PRF",
+   "sep_arcsec": 13.8,
+   "answer_kic": 5308419,
+   "graph": {
+    "answer": 5308419,
+    "said_unknown": false,
+    "tool_calls": 1,
+    "tools": [
+     "mcp__phantom__vet_known_signal"
+    ],
+    "seconds": 7.7,
+    "cost_usd": 0.0179128,
+    "error": false,
+    "model": null,
+    "correct": true
+   },
+   "web": {
+    "answer": null,
+    "said_unknown": true,
+    "tool_calls": 8,
+    "tools": [
+     "WebFetch",
+     "WebSearch"
+    ],
+    "seconds": 49.1,
+    "cost_usd": 0.09242309999999998,
+    "error": false,
+    "model": null,
+    "correct": false
+   }
+  },
+  {
+   "signal": "011913012-01",
+   "kic": 11913012,
+   "mechanism": "Direct-PRF",
+   "sep_arcsec": 90.4,
+   "answer_kic": 11913071,
+   "graph": {
+    "answer": 11913071,
+    "said_unknown": false,
+    "tool_calls": 1,
+    "tools": [
+     "mcp__phantom__vet_known_signal"
+    ],
+    "seconds": 8.7,
+    "cost_usd": 0.020708499999999998,
+    "error": false,
+    "model": null,
+    "correct": true
+   },
+   "web": {
+    "answer": 11913071,
+    "said_unknown": false,
+    "tool_calls": 9,
+    "tools": [
+     "WebFetch",
+     "WebSearch"
+    ],
+    "seconds": 46.7,
+    "cost_usd": 0.09178319999999998,
+    "error": false,
+    "model": null,
+    "correct": true
+   }
+  },
+  {
+   "signal": "010555375-01",
+   "kic": 10555375,
+   "mechanism": "Direct-PRF",
+   "sep_arcsec": 6.7,
+   "answer_kic": 10555365,
+   "graph": {
+    "answer": 10555365,
+    "said_unknown": false,
+    "tool_calls": 1,
+    "tools": [
+     "mcp__phantom__vet_known_signal"
+    ],
+    "seconds": 9.8,
+    "cost_usd": 0.0197866,
+    "error": false,
+    "model": null,
+    "correct": true
+   },
+   "web": {
+    "answer": 10555365,
+    "said_unknown": false,
+    "tool_calls": 12,
+    "tools": [
+     "WebFetch",
+     "WebSearch"
+    ],
+    "seconds": 63.6,
+    "cost_usd": 0.14793530000000005,
+    "error": false,
+    "model": null,
+    "correct": true
+   }
+  },
+  {
+   "signal": "008487748-01",
+   "kic": 8487748,
+   "mechanism": "Direct-PRF",
+   "sep_arcsec": 102.6,
+   "answer_kic": 8552540,
+   "graph": {
+    "answer": 8552540,
+    "said_unknown": false,
+    "tool_calls": 1,
+    "tools": [
+     "mcp__phantom__vet_known_signal"
+    ],
+    "seconds": 8.5,
+    "cost_usd": 0.0200167,
+    "error": false,
+    "model": null,
+    "correct": true
+   },
+   "web": {
+    "answer": 8552583,
+    "said_unknown": false,
+    "tool_calls": 5,
+    "tools": [
+     "WebFetch",
+     "WebSearch"
+    ],
+    "seconds": 29.3,
+    "cost_usd": 0.058508500000000005,
+    "error": false,
+    "model": null,
+    "correct": false
+   }
+  },
+  {
+   "signal": "010491544-02",
+   "kic": 10491544,
+   "mechanism": "Direct-PRF",
+   "sep_arcsec": 4.4,
+   "answer_kic": 10491554,
+   "graph": {
+    "answer": 10491554,
+    "said_unknown": false,
+    "tool_calls": 1,
+    "tools": [
+     "mcp__phantom__vet_known_signal"
+    ],
+    "seconds": 8.8,
+    "cost_usd": 0.017198699999999997,
+    "error": false,
+    "model": null,
+    "correct": true
+   },
+   "web": {
+    "answer": null,
+    "said_unknown": true,
+    "tool_calls": 2,
+    "tools": [
+     "WebSearch"
+    ],
+    "seconds": 23.5,
+    "cost_usd": 0.0493097,
+    "error": false,
+    "model": null,
+    "correct": false
+   }
+  },
+  {
+   "signal": "009602431-01",
+   "kic": 9602431,
+   "mechanism": "Direct-PRF",
+   "sep_arcsec": 123.0,
+   "answer_kic": 9602595,
+   "graph": {
+    "answer": 9602595,
+    "said_unknown": false,
+    "tool_calls": 1,
+    "tools": [
+     "mcp__phantom__vet_known_signal"
+    ],
+    "seconds": 8.9,
+    "cost_usd": 0.0194646,
+    "error": false,
+    "model": null,
+    "correct": true
+   },
+   "web": {
+    "answer": 9602595,
+    "said_unknown": false,
+    "tool_calls": 9,
+    "tools": [
+     "WebFetch",
+     "WebSearch"
+    ],
+    "seconds": 46.2,
+    "cost_usd": 0.08264769999999999,
+    "error": false,
+    "model": null,
+    "correct": true
+   }
+  },
+  {
+   "signal": "009849884-01",
+   "kic": 9849884,
+   "mechanism": "Col-Anomaly",
+   "sep_arcsec": 1507.6,
+   "answer_kic": 9971475,
+   "graph": {
+    "answer": 9971475,
+    "said_unknown": false,
+    "tool_calls": 1,
+    "tools": [
+     "mcp__phantom__vet_known_signal"
+    ],
+    "seconds": 9.3,
+    "cost_usd": 0.0188203,
+    "error": false,
+    "model": null,
+    "correct": true
+   },
+   "web": {
+    "answer": null,
+    "said_unknown": true,
+    "tool_calls": 3,
+    "tools": [
+     "WebFetch",
+     "WebSearch"
+    ],
+    "seconds": 23.7,
+    "cost_usd": 0.0506992,
+    "error": false,
+    "model": null,
+    "correct": false
+   }
+  },
+  {
+   "signal": "010383729-01",
+   "kic": 10383729,
+   "mechanism": "Col-Anomaly",
+   "sep_arcsec": 245.6,
+   "answer_kic": 10383620,
+   "graph": {
+    "answer": 10383620,
+    "said_unknown": false,
+    "tool_calls": 1,
+    "tools": [
+     "mcp__phantom__vet_known_signal"
+    ],
+    "seconds": 8.9,
+    "cost_usd": 0.0144028,
+    "error": false,
+    "model": null,
+    "correct": true
+   },
+   "web": {
+    "answer": null,
+    "said_unknown": false,
+    "tool_calls": 32,
+    "tools": [
+     "WebFetch",
+     "WebSearch"
+    ],
+    "seconds": 178.0,
+    "cost_usd": 0.23827480000000004,
+    "error": true,
+    "model": null,
+    "correct": false
+   }
+  },
+  {
+   "signal": "003235174-01",
+   "kic": 3235174,
+   "mechanism": "Col-Anomaly",
+   "sep_arcsec": 1700.0,
+   "answer_kic": 3644542,
+   "graph": {
+    "answer": 3644542,
+    "said_unknown": false,
+    "tool_calls": 1,
+    "tools": [
+     "mcp__phantom__vet_known_signal"
+    ],
+    "seconds": 11.0,
+    "cost_usd": 0.0237447,
+    "error": false,
+    "model": null,
+    "correct": true
+   },
+   "web": {
+    "answer": 3117046,
+    "said_unknown": false,
+    "tool_calls": 6,
+    "tools": [
+     "Bash",
+     "WebFetch",
+     "WebSearch"
+    ],
+    "seconds": 90.6,
+    "cost_usd": 0.10086419999999999,
+    "error": false,
+    "model": null,
+    "correct": false
+   }
+  },
+  {
+   "signal": "004636565-01",
+   "kic": 4636565,
+   "mechanism": "Col-Anomaly",
+   "sep_arcsec": 1217.5,
+   "answer_kic": 4445630,
+   "graph": {
+    "answer": 4445630,
+    "said_unknown": false,
+    "tool_calls": 1,
+    "tools": [
+     "mcp__phantom__vet_known_signal"
+    ],
+    "seconds": 8.7,
+    "cost_usd": 0.0201625,
+    "error": false,
+    "model": null,
+    "correct": true
+   },
+   "web": {
+    "answer": null,
+    "said_unknown": true,
+    "tool_calls": 1,
+    "tools": [
+     "WebSearch"
+    ],
+    "seconds": 15.6,
+    "cost_usd": 0.0295811,
+    "error": false,
+    "model": null,
+    "correct": false
+   }
+  },
+  {
+   "signal": "004914737-01",
+   "kic": 4914737,
+   "mechanism": "Col-Anomaly",
+   "sep_arcsec": 3255.1,
+   "answer_kic": 4150611,
+   "graph": {
+    "answer": 4150611,
+    "said_unknown": false,
+    "tool_calls": 1,
+    "tools": [
+     "mcp__phantom__vet_known_signal"
+    ],
+    "seconds": 9.3,
+    "cost_usd": 0.021230199999999998,
+    "error": false,
+    "model": null,
+    "correct": true
+   },
+   "web": {
+    "answer": 4150611,
+    "said_unknown": false,
+    "tool_calls": 5,
+    "tools": [
+     "WebFetch",
+     "WebSearch"
+    ],
+    "seconds": 31.7,
+    "cost_usd": 0.0654219,
+    "error": false,
+    "model": null,
+    "correct": true
+   }
+  },
+  {
+   "signal": "008244295-02",
+   "kic": 8244295,
+   "mechanism": "Col-Anomaly",
+   "sep_arcsec": 111.4,
+   "answer_kic": 8244173,
+   "graph": {
+    "answer": 8244173,
+    "said_unknown": false,
+    "tool_calls": 1,
+    "tools": [
+     "mcp__phantom__vet_known_signal"
+    ],
+    "seconds": 9.8,
+    "cost_usd": 0.0232165,
+    "error": false,
+    "model": null,
+    "correct": true
+   },
+   "web": {
+    "answer": 8244190,
+    "said_unknown": false,
+    "tool_calls": 7,
+    "tools": [
+     "WebFetch",
+     "WebSearch"
+    ],
+    "seconds": 37.2,
+    "cost_usd": 0.0654305,
+    "error": false,
+    "model": null,
+    "correct": false
+   }
+  },
+  {
+   "signal": "011341314-01",
+   "kic": 11341314,
+   "mechanism": "Col-Anomaly",
+   "sep_arcsec": 866.0,
+   "answer_kic": 11235323,
+   "graph": {
+    "answer": 11235323,
+    "said_unknown": false,
+    "tool_calls": 1,
+    "tools": [
+     "mcp__phantom__vet_known_signal"
+    ],
+    "seconds": 8.3,
+    "cost_usd": 0.015156300000000001,
+    "error": false,
+    "model": null,
+    "correct": true
+   },
+   "web": {
+    "answer": 11235323,
+    "said_unknown": false,
+    "tool_calls": 14,
+    "tools": [
+     "WebFetch",
+     "WebSearch"
+    ],
+    "seconds": 56.0,
+    "cost_usd": 0.10755870000000001,
+    "error": false,
+    "model": null,
+    "correct": true
+   }
+  },
+  {
+   "signal": "008880003-02",
+   "kic": 8880003,
+   "mechanism": "Col-Anomaly",
+   "sep_arcsec": 147.2,
+   "answer_kic": 8879915,
+   "graph": {
+    "answer": 8879915,
+    "said_unknown": false,
+    "tool_calls": 1,
+    "tools": [
+     "mcp__phantom__vet_known_signal"
+    ],
+    "seconds": 8.5,
+    "cost_usd": 0.017956899999999998,
+    "error": false,
+    "model": null,
+    "correct": true
+   },
+   "web": {
+    "answer": 8879915,
+    "said_unknown": false,
+    "tool_calls": 6,
+    "tools": [
+     "WebFetch",
+     "WebSearch"
+    ],
+    "seconds": 32.5,
+    "cost_usd": 0.0692836,
+    "error": false,
+    "model": null,
+    "correct": true
+   }
+  },
+  {
+   "signal": "005114623-05",
+   "kic": 5114623,
+   "mechanism": "Cross-Talk",
+   "sep_arcsec": 7285.7,
+   "answer_kic": 3858884,
+   "graph": {
+    "answer": null,
+    "said_unknown": true,
+    "tool_calls": 2,
+    "tools": [
+     "mcp__phantom__evidence_report",
+     "mcp__phantom__vet_known_signal"
+    ],
+    "seconds": 16.5,
+    "cost_usd": 0.0352873,
+    "error": false,
+    "model": null,
+    "correct": false
+   },
+   "web": {
+    "answer": null,
+    "said_unknown": true,
+    "tool_calls": 2,
+    "tools": [
+     "WebFetch",
+     "WebSearch"
+    ],
+    "seconds": 85.3,
+    "cost_usd": 0.0507154,
+    "error": false,
+    "model": null,
+    "correct": false
+   }
+  },
+  {
+   "signal": "009282769-01",
+   "kic": 9282769,
+   "mechanism": "Cross-Talk",
+   "sep_arcsec": 7582.2,
+   "answer_kic": 9899416,
+   "graph": {
+    "answer": 9899416,
+    "said_unknown": false,
+    "tool_calls": 1,
+    "tools": [
+     "mcp__phantom__vet_known_signal"
+    ],
+    "seconds": 8.5,
+    "cost_usd": 0.0194463,
+    "error": false,
+    "model": null,
+    "correct": true
+   },
+   "web": {
+    "answer": 9899216,
+    "said_unknown": false,
+    "tool_calls": 15,
+    "tools": [
+     "WebFetch",
+     "WebSearch"
+    ],
+    "seconds": 84.6,
+    "cost_usd": 0.15356140000000001,
+    "error": false,
+    "model": null,
+    "correct": false
+   }
+  }
+ ]
+}

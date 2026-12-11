@@ -64,6 +64,10 @@ Expected: `VERDICT: CONTAMINATION SUSPECTED`, source KIC 9541127, 132″ away, v
 ## Results
 The demo runs on published Kepler DR25 signal records, seasonal CCD assignments and NASA catalogue data. In a replay of **1,567 DR25 cases with identified parents**, Phantom put the published source first in **1,566** cases. Global period and transit-time matching with depth ranked it first in **1,514**. Detector topology and the physical checks reduced the average shortlist from **22.27 to 3.29 stars per signal**, about **85% fewer**.
 
+**Agent test, pre-registered before it ran:** on 20 held-out signals, a Claude agent with only Phantom's MCP tools named the published source in **18 of 20**. With web search instead, it named it in **8 of 20**, needed 46 s instead of 9 s, and named 5 wrong stars against 1. Phantom ranked the right star first in all 20; both misses were the agent's. ([results](https://github.com/sankalp2515/phantom/blob/main/eval/agent_ab/RESULTS.md))
+
+**One command checks every claim:** `phantom verify` (22 checks, a few seconds). For judges: https://sankalp2515.github.io/phantom/judges.html
+
 The reference labels stay outside the product graph. They come from the method Phantom reimplements, so this measures historical agreement and candidate reduction. In the separate NASA disposition check, no confirmed planet was flagged among 2,741 archive records in the replay. Phantom flagged 16 of 905 centroid-offset false positives without an ephemeris-match flag. [DR25 and independent checks](https://github.com/sankalp2515/phantom#does-it-work)
 
 ## Challenges
