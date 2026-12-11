@@ -259,7 +259,7 @@ def verdict(res: dict) -> tuple[str, str, str]:
     timed = [x for x in m if x["tsig"] is not None]
     eb_here = [x for x in timed if x["same_star"] and x["src"] == "GaiaEB"]
     toi_twins = [x for x in timed if x["src"] == "TOI"]
-    # A binary in the aperture shows every eclipse: the TOI period equals the binary's, or half of it (equal eclipses).
+    # A binary in the aperture shows every eclipse: the TOI period equals the binary's, or half of it (the pipeline folds both eclipses together).
     # Other ratios need a period alias somewhere, so they are leads, not suspects.
     gaia_all = [x for x in timed if not x["same_star"] and x["src"] == "GaiaEB" and x["plausible"]]
     gaia = [x for x in gaia_all if x["ratio"] == 1 or (x["ratio"] == 2 and x["period"] > res["period"])]

@@ -9,3 +9,4 @@ eval/smoke.json
 web/.taste-skill/
 web/node_modules/
 data/tess/.gaia_cache/
+data/tess/.lc_cache/

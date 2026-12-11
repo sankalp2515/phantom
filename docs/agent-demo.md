@@ -15,6 +15,24 @@ The agent recommended checking the archival target pixels folded at the binary�
 
 A second fresh run supplied the published fit for **KIC 5689121** to `vet_candidate`. The agent received **no known conflict detected**, identified all four detector placements as estimates, and recommended quarter-by-quarter difference imaging of the Kepler pixels. This is a reproducible example of what the agent does when the catalogue screen finds no match and the physical origin remains open. [Public fit and evidence](https://kuber.studio/planethunt/)
 
+## Verified run on a live TESS candidate
+
+On December 11, 2026 IST, a fresh Claude Code session (`claude -p`, model `claude-sonnet-5-5`) ran from a clean clone of `main` at 0e3d64b. Its only tool was Phantom's `vet_toi` (`--strict-mcp-config --allowedTools mcp__phantom__vet_toi`). The prompt named the TOI and asked whether to book telescope time. It did not say what the answer was.
+
+> A TESS planet candidate, TOI-4870.01, is on our list for a night of ground-based follow-up. Before we book the telescope, check with the phantom tools whether its dip could come from another star. Give the verdict, the suspected source and how far away it is, the evidence, and exactly what we should check and when. Treat the result as a catalogue screen.
+
+| MCP call | Returned evidence |
+|---|---|
+| `vet_toi(toi="4870.01")` | **Contamination suspected.** Gaia DR3 5409588485596696832, an eclipsing binary 5.7″ away inside the same TESS pixel: period 1.81191 d against the TOI's 1.81192 d (0.03σ), eclipses 0.46 h from the transit times over 1,432 cycles (0.64σ), needs a 5.0% eclipse, Gaia measures 8.8%. |
+
+One tool call, 21 s, three turns. The agent:
+- connected the binary to the ExoFOP comment about a "possible offset on nearby TIC 446135867 (Tmag ~15.7)" and said it is probably the same star;
+- said not to book the night for planet confirmation yet. Check the TESS pixels first (difference image or centroid in sectors 62–63), then use resolved photometry to see which of the two stars dips;
+- converted the next predicted transits to UT (12, 14 and 16 Dec 2026) and gave a ±1.5 h window from the timing error;
+- stated that this is a catalogue screen and that unlisted binaries are not covered.
+
+The TESS light-curve check in [tess.md](tess.md#checked-against-tesss-own-light-curves) later found a weak dip at the binary's secondary-eclipse phase for this TOI (2.4σ), the evidence the agent asked for.
+
 ## Reproduce
 
 1. From the repository root, install the MCP extra with `python -m pip install -e ".[mcp]"` in a virtual environment.
