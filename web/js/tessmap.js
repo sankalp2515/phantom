@@ -133,7 +133,7 @@ export function mountTessMap({ canvas, tip }) {
     hits.push({ x: cx, y: cy, r: 12, html: `<b>${esc(D.r.toi || "target")}</b>${D.r.star ? ` on ${esc(D.r.star)}` : ""}<br>RA ${(+D.r.ra).toFixed(5)}, Dec ${(+D.r.dec).toFixed(5)}${D.r.tmag ? `, T ${(+D.r.tmag).toFixed(2)}` : ""}<br>period ${D.r.period} d${D.r.depth ? ` · depth ${Math.round(D.r.depth * 1e6).toLocaleString("en-US")} ppm` : ""}` });
 
     // caption and scale
-    label(z > 0.5 ? "ZOOMED TO THE TARGET'S PIXEL · north up, east left" : "TESS · every catalogued star within 3′ · north up, east left", 14, 18, K.ink3, 1, 11);
+    label(z > 0.5 ? "ZOOMED TO ONE 21″ PIXEL AROUND THE TARGET · north up, east left" : "TESS · every catalogued star within 3′ · north up, east left", 14, 18, K.ink3, 1, 11);
     const bar = PIX * sc;
     if (bar > 18 && bar < W / 3) { g.strokeStyle = rgba(K.ink3, 1); g.lineWidth = 1.5; g.beginPath(); g.moveTo(W - 20 - bar, H - 18); g.lineTo(W - 20, H - 18); g.stroke(); label("21″", W - 20 - bar / 2, H - 30, K.ink3, 1, 11, "center"); }
     label("● star  ◆ Gaia eclipsing binary  ● matching signal", 14, H - 16, K.ink3, ma, 11);

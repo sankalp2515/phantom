@@ -28,3 +28,16 @@ Overall: ALL CHECKS PASSED
 - **Test inputs:** `tests/` uses one constructed coordinate (RA 10°, Dec −30°), deliberately outside Kepler's field, to check that Phantom abstains. It is a test input, never shown as a result.
 - **Astra candidate KIC 5689121:** the period, epoch and depth in the README come from a third-party public fit (https://kuber.studio/planethunt/), not from NASA. The star's position is from public astrometry. Phantom's answer depends only on the period and timing given.
 - **KOI-3132.01 NASA records** quoted in docs/koi3132.md (certified false positive, positional probabilities, FPP) were read from the NASA Exoplanet Archive table views on 2026-12-10.
+
+## Gaia DR3 credit
+
+Gaia DR3 data are used here under ESA's terms: free to use, with credit to **ESA/Gaia/DPAC**. As ESA's [credit and citation instructions](https://gea.esac.esa.int/archive/documentation/GDR3/Miscellaneous/sec_credit_and_citation_instructions/) request:
+
+> This work has made use of data from the European Space Agency (ESA) mission *Gaia* (https://www.cosmos.esa.int/gaia), processed by the *Gaia* Data Processing and Analysis Consortium (DPAC, https://www.cosmos.esa.int/web/gaia/dpac/consortium). Funding for the DPAC has been provided by national institutions, in particular the institutions participating in the *Gaia* Multilateral Agreement.
+
+Citations requested by ESA, with the paper for the catalogue Phantom reads:
+- Gaia Collaboration, Prusti et al. 2016, *The Gaia mission*, A&A 595, A1, doi:10.1051/0004-6361/201629272 ([ESA bibliography](https://gea.esac.esa.int/archive/documentation/GDR3/bib.html), [arXiv:1609.04153](https://arxiv.org/abs/1609.04153))
+- Gaia Collaboration, Vallenari et al. 2023, *Gaia Data Release 3: Summary of the content and survey properties*, A&A 674, A1, doi:10.1051/0004-6361/202243940 ([arXiv:2208.00211](https://arxiv.org/abs/2208.00211))
+- Mowlavi et al. 2023, *Gaia Data Release 3: The first Gaia catalogue of eclipsing-binary candidates*, A&A 674, A16, doi:10.1051/0004-6361/202245330 ([arXiv:2211.00929](https://arxiv.org/abs/2211.00929)): the `vari_eclipsing_binary` table
+
+Other inputs keep their own terms: the EphemMatch data are MIT (`data/ephemmatch/LICENSE-EphemMatch-MIT`); NASA Exoplanet Archive, ExoFOP-TESS and MAST data are public archives with their own acknowledgement requests; the bundled Relate WASM engine is Apache-2.0 (`web/relate/LICENSE`, with `web/relate/THIRDPARTY-NOTICES.md`).

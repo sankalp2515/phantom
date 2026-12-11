@@ -582,7 +582,7 @@ export function mountApp(root, { autostart = true } = {}) {
     const m = tessLead(r), links = [];
     if (r.tic) links.push(`<a href="https://exofop.ipac.caltech.edu/tess/target.php?id=${encodeURIComponent(r.tic)}" target="_blank" rel="noopener">${esc(r.toi || "TIC " + r.tic)} on ExoFOP</a>`);
     if (m && /^Gaia DR3 \d+$/.test(m.star)) links.push(`<a href="${gaiaRecord(m.star.slice(9))}" target="_blank" rel="noopener">${esc(m.star)}, eclipsing-binary row in the ESA Gaia archive</a>`);
-    return `<p class="records">${links.length ? "Records: " + links.join(" · ") + ". " : ""}Periods, transit times, depths and positions come from the ExoFOP TOI table (10 Dec 2026) and Gaia DR3; separation, period ratio, timing offset and the needed depth are calculated by Phantom. Which star actually dims still needs an observation.</p>`;
+    return `<p class="records">${links.length ? "Records: " + links.join(" · ") + ". " : ""}Periods, transit times, depths and positions come from the ExoFOP TOI table (10 Dec 2026) and Gaia DR3; separation, period ratio, timing offset and the needed depth are calculated by Phantom. Which star actually dims still needs an observation. Gaia DR3 data: ESA/Gaia/DPAC (<a href="https://github.com/sankalp2515/phantom/blob/main/docs/tess.md#gaia-dr3-credit" target="_blank" rel="noopener">credit and citations</a>).</p>`;
   }
   // The TESS light-curve check (analysis/tess_lightcurves.py, eval/tess_lightcurves.json), for the cases it covered.
   const LC = {

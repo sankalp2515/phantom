@@ -97,3 +97,14 @@ The three misses are fair. TOI-5055.01's named source has a period 0.3% differen
 ## Sources
 
 ExoFOP-TESS TOI table (downloaded 2026-12-10). Gaia DR3 `vari_eclipsing_binary` (Mowlavi et al. 2023) joined to `gaia_source`, via the ESA Gaia archive. Checksums are in `data/PROVENANCE.md`. Light-curve check: TESS QLP (Huang et al. 2020) and TESS-SPOC (Caldwell et al. 2020) full-frame light curves from MAST, via lightkurve.
+
+## Gaia DR3 credit
+
+Gaia DR3 data are used here under ESA's terms: free to use, with credit to **ESA/Gaia/DPAC**. As ESA's [credit and citation instructions](https://gea.esac.esa.int/archive/documentation/GDR3/Miscellaneous/sec_credit_and_citation_instructions/) request:
+
+> This work has made use of data from the European Space Agency (ESA) mission *Gaia* (https://www.cosmos.esa.int/gaia), processed by the *Gaia* Data Processing and Analysis Consortium (DPAC, https://www.cosmos.esa.int/web/gaia/dpac/consortium). Funding for the DPAC has been provided by national institutions, in particular the institutions participating in the *Gaia* Multilateral Agreement.
+
+Citations requested by ESA, with the paper for the catalogue Phantom reads:
+- Gaia Collaboration, Prusti et al. 2016, *The Gaia mission*, A&A 595, A1, doi:10.1051/0004-6361/201629272 ([ESA bibliography](https://gea.esac.esa.int/archive/documentation/GDR3/bib.html), [arXiv:1609.04153](https://arxiv.org/abs/1609.04153))
+- Gaia Collaboration, Vallenari et al. 2023, *Gaia Data Release 3: Summary of the content and survey properties*, A&A 674, A1, doi:10.1051/0004-6361/202243940 ([arXiv:2208.00211](https://arxiv.org/abs/2208.00211))
+- Mowlavi et al. 2023, *Gaia Data Release 3: The first Gaia catalogue of eclipsing-binary candidates*, A&A 674, A16, doi:10.1051/0004-6361/202245330 ([arXiv:2211.00929](https://arxiv.org/abs/2211.00929)): the `vari_eclipsing_binary` table
