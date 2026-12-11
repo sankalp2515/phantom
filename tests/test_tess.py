@@ -96,3 +96,11 @@ def test_control_has_no_chance_suspects():
     ev = json.load(open(os.path.join(ROOT, "eval", "tess.json")))
     assert ev["control_half_period_shift"].get("contamination suspected", 0) == 0
     assert sorted(f["toi"] for f in ev["flagged"]) == sorted(FINDINGS) + ["TOI-5008.01"]
+
+
+def test_toi_id_forms_and_helpful_error(con):
+    a = tess.vet_toi(con, "3142")            # a bare host number means .01, as ExoFOP lists it
+    b = tess.vet_toi(con, "TOI-3142.01")
+    assert a["toi"] == b["toi"] == "TOI-3142.01" and a["verdict"] == b["verdict"]
+    with pytest.raises(KeyError, match="such as 3063.01"):
+        tess.vet_toi(con, "99999.01")

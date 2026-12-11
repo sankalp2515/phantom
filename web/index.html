@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Phantom: check whether a Kepler planet dip came from another star</title>
-<meta name="description" content="Phantom names the Kepler star whose light made a planet-like dip and shows the route it took: across the sky, through the optics or down a detector column. Built on Relate by Neo4j; runs in your browser.">
+<title>Phantom: check whether a Kepler or TESS planet dip came from another star</title>
+<meta name="description" content="Phantom names the Kepler or TESS star whose light made a planet-like dip and shows the route it took: across the sky, through the optics or down a detector column. On live TESS candidates it flags six. Built on Relate by Neo4j; runs in your browser.">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
 <meta name="theme-color" content="#08090b">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Phantom: is that dip really from your star?">
-<meta property="og:description" content="A graph of the Kepler telescope names the star whose light made a planet-like dip, and the route it took.">
+<meta property="og:description" content="A Relate graph names the star whose light made a planet-like dip, and the route it took. On live TESS candidates it flags six.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2308090b'/%3E%3Ccircle cx='10' cy='13' r='6' fill='none' stroke='%23eef0ea' stroke-width='2.2'/%3E%3Ccircle cx='18' cy='6.5' r='2.6' fill='%23c8f031'/%3E%3C/svg%3E">
@@ -54,12 +54,12 @@
       <div class="hero-grid">
         <div data-enter>
           <h1 id="h1"><span class="reveal-line"><span>Is that dip</span></span><span class="reveal-line"><span>really from</span></span><span class="reveal-line"><span>your star?</span></span></h1>
-          <p class="lede">Phantom names the Kepler star whose light made a planet-like dip, and shows the route it took: across the sky, through the optics, or down a detector column.</p>
+          <p class="lede">Phantom names the star whose light made a planet-like dip, and shows the route it took: across the sky, through the optics, or down a detector column. On today's TESS candidates it flags six.</p>
           <div class="actions">
             <a class="btn primary" href="app.html">Check a candidate <span class="arr" aria-hidden="true">→</span></a>
             <a class="btn" href="case.html">Read the KOI-3132.01 case</a>
           </div>
-          <p class="facts"><span><b>19,803</b> stars</span><span><b>23,155</b> detector columns</span><span><b>48,790</b> signals</span><span>one Relate file</span></p>
+          <p class="facts"><span><b>19,803</b> Kepler stars</span><span><b>23,155</b> detector columns</span><span><b>5,219</b> live TESS candidates checked</span><a href="app.html?ex=toi3063"><b>6</b> flagged</a></p>
         </div>
       </div>
       <canvas class="hero-curve" role="img" aria-label="KOI-3132.01's light curve folded on the binary's period, with the binary's own light curve on top: they match."></canvas>
@@ -340,7 +340,7 @@ WHERE abs(ps.period * round(plong / pshort) - plong)
     <div class="wrap">
       <h2 id="close-h">Free, open source, and yours to run.</h2>
       <p class="lede" style="margin-top:18px">MIT licence. Python, MCP or this page: the same graph and the same answers.</p>
-      <div class="panel cmd"><code id="pip">pip install "phantom-vet[mcp] @ git+https://github.com/sankalp2515/phantom"</code><button class="copy" type="button" data-copy="#pip">Copy</button></div>
+      <div class="panel cmd"><code id="pip">git clone https://github.com/sankalp2515/phantom &amp;&amp; cd phantom &amp;&amp; pip install -e ".[mcp]"</code><button class="copy" type="button" data-copy="#pip">Copy</button></div>
       <div class="actions" style="margin-top:20px">
         <a class="btn primary" href="app.html">Check a candidate <span class="arr" aria-hidden="true">→</span></a>
         <a class="btn" href="https://github.com/sankalp2515/phantom">View the code on GitHub</a>

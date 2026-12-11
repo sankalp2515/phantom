@@ -99,7 +99,6 @@ Verdicts are always one of: *known signal*, *contamination suspected*, *conflict
 - **What the graph models:**
 
 ```
-```
 (:Module)-[:HAS_OUTPUT]->(:Output)                      Kepler's 21 modules, 84 readout outputs
 (:Column {module, col})-[:NEXT]->(:Column)              23,155 detector columns, chained per module
 (:Star {kic, ra, dec, kepmag, loc: point})-[:IMAGED_ON {season, module, channel, output, row, col}]->(:Column)
@@ -107,7 +106,14 @@ Verdicts are always one of: *known signal*, *contamination suspected*, *conflict
 ```
 
 19,803 stars, 48,790 signals (DR25 threshold-crossing events, KOIs, Kepler and ground-based eclipsing binaries), 77,792 seasonal detector positions. **The answer key is never in the graph.** It lives in `data/eval/` and only the evaluator reads it.
+
+- **The TESS store** (`tess.rl`, 17 MB, single file, opened read-only the same way):
+
 ```
+(:Star {id, tic, gaia, ra, dec, mag, loc: point})-[:HAS_SIGNAL]->(:Signal {id, src, period, eperiod, epoch, eepoch, depth, duration, disposition})
+```
+
+12,288 stars and 16,832 signals: every TOI on ExoFOP (`src: 'TOI'`) and the primary and secondary eclipses of the 4,534 Gaia DR3 eclipsing binaries within 3′ of a TOI (`src: 'GaiaEB'`). One Cypher statement uses the point index to reach every star within 3′ and keeps the signals whose period (up to a 1:5 ratio) and transit times match; Python then asks whether that star is bright enough to make the dip.
 
 **Why a graph:** the Kepler detector *is* a graph. The question "which stars can put light on mine?" is a walk:
 

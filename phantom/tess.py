@@ -198,7 +198,8 @@ def build(db_path: str = DEFAULT_DB, raw: str = RAW) -> dict:
 
 def connect(db: str = DEFAULT_DB):
     if not os.path.exists(db):
-        raise KeyError(f"No TESS graph at {db}. Run: phantom tess build")
+        raise KeyError(f"No TESS graph at {db}. It ships in the repository: git clone https://github.com/sankalp2515/phantom, "
+                       "then pip install -e . inside it (or set PHANTOM_TESS_DB, or rebuild with phantom tess-build).")
     return relate.connect(db, read_only=True)
 
 
@@ -348,9 +349,12 @@ def vet(con, period: float, epoch: float | None = None, depth: float | None = No
 def vet_toi(con, toi: str) -> dict:
     tid = toi.strip().upper().replace("TOI ", "TOI-")
     tid = tid if tid.startswith("TOI-") else "TOI-" + tid
+    if "." not in tid:
+        tid += ".01"  # a bare host number means its first planet candidate, as ExoFOP lists it
     rows = con.execute(TOI, {"id": tid}).fetchall()
     if not rows:
-        raise KeyError(f"No {tid} in the TESS graph")
+        raise KeyError(f"No {tid} in the TESS graph. Give a TOI as listed on ExoFOP, such as 3063.01 or TOI-3063.01 "
+                       f"(the graph holds 8,074 TOIs with a period and transit time, as of 10 Dec 2026)")
     t = dict(rows[0])
     res = vet(con, t["period"], t["epoch"], t["depth"] or None, t["ra"], t["dec"], t["mag"], t["eperiod"],
               t["eepoch"], t["duration"], exclude=tid, own_star=t["star"])

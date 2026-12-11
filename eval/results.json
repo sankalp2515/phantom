@@ -297,8 +297,8 @@
   "mechanism_agreement": {
    "agree": 1859
   },
-  "graph_ms_median": 24.6,
-  "graph_ms_p95": 45.6
+  "graph_ms_median": 20.7,
+  "graph_ms_p95": 39.3
  },
  "cases": [
   {
@@ -2586,7 +2586,7 @@
     3644601,
     3644738
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "003644649-01",
@@ -4146,7 +4146,7 @@
    "timing_top": [
     4579598
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "004484312-01",
@@ -4460,7 +4460,7 @@
    "timing_top": [
     4482738
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "004586468-01",
@@ -4821,7 +4821,7 @@
     4150539,
     4914737
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "004847782-01",
@@ -5587,7 +5587,7 @@
     5175986,
     11144554
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "005097454-01",
@@ -5638,7 +5638,7 @@
     3858851,
     3858917
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "005114623-02",
@@ -5655,7 +5655,7 @@
     3858851,
     3858917
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "005114623-03",
@@ -5672,7 +5672,7 @@
     3858851,
     3858917
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "005114623-04",
@@ -5689,7 +5689,7 @@
     3858851,
     3858917
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "005114623-05",
@@ -5705,7 +5705,7 @@
     3858824,
     3858949
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "005114623-07",
@@ -6569,7 +6569,7 @@
     5471010,
     5385773
    ],
-   "verdict": "known signal"
+   "verdict": "no known conflict detected"
   },
   {
    "child": "005385548-01",
@@ -6786,7 +6786,7 @@
     10273384,
     5385838
    ],
-   "verdict": "known signal"
+   "verdict": "no known conflict detected"
   },
   {
    "child": "005385773-01",
@@ -6835,7 +6835,7 @@
     5471158,
     5556804
    ],
-   "verdict": "known signal"
+   "verdict": "no known conflict detected"
   },
   {
    "child": "005385778-03",
@@ -6883,7 +6883,7 @@
     5385778,
     5385469
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "005385838-01",
@@ -6900,7 +6900,7 @@
     5385750,
     5385792
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "005385838-02",
@@ -7288,7 +7288,7 @@
     5385509,
     9408183
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "005471059-03",
@@ -7914,7 +7914,7 @@
     8128067,
     5385471
    ],
-   "verdict": "known signal"
+   "verdict": "no known conflict detected"
   },
   {
    "child": "005471770-01",
@@ -8964,7 +8964,7 @@
     5385575,
     5471328
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "005823557-01",
@@ -16723,7 +16723,7 @@
     7777522,
     7777471
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "007777372-02",
@@ -16981,7 +16981,7 @@
     9488426,
     6928906
    ],
-   "verdict": "known signal"
+   "verdict": "no known conflict detected"
   },
   {
    "child": "007870250-01",
@@ -17945,7 +17945,7 @@
     8228228,
     8228540
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "008160817-01",
@@ -18016,7 +18016,7 @@
    "timing_top": [
     8161825
    ],
-   "verdict": "known signal"
+   "verdict": "no known conflict detected"
   },
   {
    "child": "008161816-01",
@@ -20941,7 +20941,7 @@
     8560840,
     8560804
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "009025922-01",
@@ -21252,7 +21252,7 @@
     12554051,
     9107457
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "009210823-01",
@@ -22988,7 +22988,7 @@
     9899449,
     9777290
    ],
-   "verdict": "known signal"
+   "verdict": "no known conflict detected"
   },
   {
    "child": "009838537-01",
@@ -25210,7 +25210,7 @@
     10471174,
     10341755
    ],
-   "verdict": "known signal"
+   "verdict": "no known conflict detected"
   },
   {
    "child": "010342065-01",
@@ -25278,7 +25278,7 @@
     10342065,
     10471174
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "010352945-01",
@@ -27034,7 +27034,7 @@
    "timing_top": [
     10842687
    ],
-   "verdict": "known signal"
+   "verdict": "no known conflict detected"
   },
   {
    "child": "010777060-02",
@@ -27047,7 +27047,7 @@
    "timing_top": [
     10842687
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "010794405-02",
@@ -27154,7 +27154,7 @@
    "timing_top": [
     10777060
    ],
-   "verdict": "known signal"
+   "verdict": "no known conflict detected"
   },
   {
    "child": "010842687-02",
@@ -27167,7 +27167,7 @@
    "timing_top": [
     10777060
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "010858737-01",
@@ -27235,7 +27235,7 @@
     10858803,
     10858737
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "010858803-01",
@@ -27384,7 +27384,7 @@
     11618998,
     10924340
    ],
-   "verdict": "known signal"
+   "verdict": "conflicting evidence"
   },
   {
    "child": "010924437-01",

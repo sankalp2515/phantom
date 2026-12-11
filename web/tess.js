@@ -165,13 +165,14 @@ export function vetTess(db, doc, { period, epoch = null, depth = null, ra = null
 
 export function normaliseToi(toi) {
   let tid = String(toi).trim().toUpperCase().replace("TOI ", "TOI-");
-  return tid.startsWith("TOI-") ? tid : "TOI-" + tid;
+  tid = tid.startsWith("TOI-") ? tid : "TOI-" + tid;
+  return tid.includes(".") ? tid : tid + ".01";  // a bare host number means its first candidate, as ExoFOP lists it
 }
 
 export function vetToi(db, doc, toi) {
   const tid = normaliseToi(toi);
   const rows = run(db, doc.toi_lookup, { id: tid });
-  if (!rows.length) throw new Error(`No ${tid} in the TESS graph`);
+  if (!rows.length) throw new Error(`No ${tid} in the TESS graph. Give a TOI as listed on ExoFOP, such as 3063.01 or TOI-3063.01 (the graph holds 8,074 TOIs with a period and transit time, as of 10 Dec 2026)`);
   const t = rows[0];
   const res = vetTess(db, doc, { period: t.period, epoch: t.epoch, depth: t.depth || null, ra: t.ra, dec: t.dec,
     tmag: t.mag, eperiod: t.eperiod, eepoch: t.eepoch, duration: t.duration, exclude: tid, ownStar: t.star });

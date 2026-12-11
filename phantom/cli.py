@@ -35,7 +35,8 @@ ROUTE_WORDS = {
 
 def _con(db):
     if not os.path.exists(db):
-        sys.exit(f"No graph at {db}. Run: python -m phantom build")
+        sys.exit(f"No graph at {db}. The graph ships in the repository: git clone https://github.com/sankalp2515/phantom, "
+                 "then pip install -e . inside it (or set PHANTOM_DB to a phantom.rl file).")
     return relate.connect(db, read_only=True)
 
 

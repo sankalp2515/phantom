@@ -5,6 +5,7 @@
 **Tagline (200 chars):** Before telescope time goes to a planet candidate, Phantom walks a Relate graph to check whether the dip is another star's light. On live TESS candidates it found six.
 
 **Try it (browser, no install, no account, no API key):** https://sankalp2515.github.io/phantom/
+- TOI-3063.01, an open TESS planet candidate with a Gaia eclipsing binary in the same pixel: https://sankalp2515.github.io/phantom/app.html?ex=toi3063
 - KOI-3132.01, still a NASA planet candidate: https://sankalp2515.github.io/phantom/app.html?ex=koi3132
 - A dip carried 1,990″ along a detector column: https://sankalp2515.github.io/phantom/app.html?ex=column
 
@@ -19,7 +20,7 @@ AI can find a planet-like dip in seconds. It cannot tell you whether the dip cam
 In November 2026 two amateurs working with OpenAI's Codex and Astra searched the Kepler and TESS archives; one search flagged more than 200 Kepler signals, and the strongest candidates went to professional astronomers for review ([OpenAI](https://openai.com/index/searching-for-distant-planets-with-astra/)). Since August 2026, ExoFOP accepts community candidates only after peer-reviewed publication ([guidelines](https://exofop.ipac.caltech.edu/tess/candidate_help.php)). A planet-like dip is easy to find. The hard question is whether it came from the star you are looking at. Kepler watched about 200,000 stars through one shared detector, and light leaks: across the sky, through the optics, and along CCD columns. NASA rejected 2,162 of Kepler's 9,564 candidates because the light came from another star. The quick check everyone uses, a bright star within a minute of arc, cannot see a detector or optics route at all: 272 of the 1,859 Kepler cases with a traced source (about 15%) came that way.
 
 ## What it does
-Give Phantom a candidate (KIC, period, transit time, depth) and it returns one of five verdicts: known signal, contamination suspected, conflicting evidence, insufficient evidence, or no known conflict detected. It gives a one-sentence reason, the ranked suspected source stars, and the physical route: sky, reflection, a shared CCD column, or readout cross-talk. It never says "planet", and it abstains when it lacks detector coverage. It also works backwards: give it a bright star and it lists every signal elsewhere that star may be producing.
+Give Phantom a Kepler candidate (KIC, period, transit time, depth) or a TESS Object of Interest (`phantom tess --toi 3063.01`), and it returns one of five verdicts: known signal, contamination suspected, conflicting evidence, insufficient evidence, or no known conflict detected (on TESS it also says when the target itself is a Gaia eclipsing binary, or when another TOI shows the same signal). It gives a one-sentence reason, the ranked suspected source stars, and the physical route: sky, reflection, a shared CCD column, or readout cross-talk. It never says "planet", and it abstains when it lacks detector coverage. It also works backwards: give it a bright star and it lists every signal elsewhere that star may be producing.
 
 Highlights from the demo:
 - **KOI-3132.01**, still a NASA planet candidate, matches a 37%-deep eclipsing binary 132″ away in period and transit time. We then checked the Kepler light curves: KOI-3132.01's folded light curve is a scaled copy of the binary's around the whole orbit (χ² 25.6 vs 106.9 for a planet; three control stars show nothing), and NASA's pipeline had measured the dip's light 4.6″ (about 14σ) off the target. Our analysis, not a NASA disposition.
@@ -61,7 +62,7 @@ Expected: `VERDICT: CONTAMINATION SUSPECTED`, source KIC 9541127, 132″ away, v
 ## Results
 The demo runs on published Kepler DR25 signal records, seasonal CCD assignments and NASA catalogue data. In a replay of **1,567 DR25 cases with identified parents**, Phantom put the published source first in **1,566** cases. Global period and transit-time matching with depth ranked it first in **1,514**. Detector topology and the physical checks reduced the average shortlist from **22.27 to 3.29 stars per signal**, about **85% fewer**.
 
-The reference labels stay outside the product graph. They come from the method Phantom reimplements, so this measures historical agreement and candidate reduction. In the separate NASA disposition check, no confirmed planet was flagged among 2,741 archive records in the replay. Phantom flagged 16 of 905 centroid-offset false positives without an ephemeris-match flag. [DR25 and independent checks](../README.md#does-it-work)
+The reference labels stay outside the product graph. They come from the method Phantom reimplements, so this measures historical agreement and candidate reduction. In the separate NASA disposition check, no confirmed planet was flagged among 2,741 archive records in the replay. Phantom flagged 16 of 905 centroid-offset false positives without an ephemeris-match flag. [DR25 and independent checks](https://github.com/sankalp2515/phantom#does-it-work)
 
 ## Challenges
 - Making the browser honest. WASM cannot open a `.rl` file, so it rebuilds the same graph from a snapshot with the same `CREATE` statements, inside one transaction, cached in OPFS.

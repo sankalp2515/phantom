@@ -190,6 +190,8 @@ main > section > .wrap { position: relative; }
 .hero .actions { margin-top: 36px; }
 .facts { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 30px; font: 500 13px/1.4 var(--f-mono); color: var(--ink-3); letter-spacing: .01em; }
 .facts b { color: var(--ink); font-weight: 500; }
+.facts a { color: inherit; text-decoration: underline; text-decoration-color: var(--ink-3); text-underline-offset: 3px; }
+.facts a:hover { color: var(--ink); text-decoration-color: currentColor; }
 .loupe-tag { justify-self: end; align-self: start; font: 12px/1.5 var(--f-mono); color: var(--ink-3); text-align: right; }
 .hero-curve { margin-top: clamp(28px, 6vh, 64px); height: clamp(90px, 15vh, 150px); width: 100%; }
 
