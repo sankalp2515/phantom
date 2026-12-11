@@ -1,0 +1,162 @@
+[
+ {
+  "signal": "006543645-01",
+  "kic": 6543645,
+  "period_d": 1.195455,
+  "answer_kic": 6543682,
+  "mechanism": "Direct-PRF",
+  "sep_arcsec": 45.0
+ },
+ {
+  "signal": "007031448-01",
+  "kic": 7031448,
+  "period_d": 0.56681,
+  "answer_kic": 7198959,
+  "mechanism": "Direct-PRF",
+  "sep_arcsec": 1229.2
+ },
+ {
+  "signal": "006891543-01",
+  "kic": 6891543,
+  "period_d": 1.752532,
+  "answer_kic": 6891512,
+  "mechanism": "Direct-PRF",
+  "sep_arcsec": 25.0
+ },
+ {
+  "signal": "004284980-01",
+  "kic": 4284980,
+  "period_d": 2.243084,
+  "answer_kic": 4285087,
+  "mechanism": "Direct-PRF",
+  "sep_arcsec": 53.4
+ },
+ {
+  "signal": "005308387-01",
+  "kic": 5308387,
+  "period_d": 0.620729,
+  "answer_kic": 5308419,
+  "mechanism": "Direct-PRF",
+  "sep_arcsec": 13.8
+ },
+ {
+  "signal": "011913012-01",
+  "kic": 11913012,
+  "period_d": 3.747835,
+  "answer_kic": 11913071,
+  "mechanism": "Direct-PRF",
+  "sep_arcsec": 90.4
+ },
+ {
+  "signal": "010555375-01",
+  "kic": 10555375,
+  "period_d": 5.801811,
+  "answer_kic": 10555365,
+  "mechanism": "Direct-PRF",
+  "sep_arcsec": 6.7
+ },
+ {
+  "signal": "008487748-01",
+  "kic": 8487748,
+  "period_d": 1.061949,
+  "answer_kic": 8552540,
+  "mechanism": "Direct-PRF",
+  "sep_arcsec": 102.6
+ },
+ {
+  "signal": "010491544-02",
+  "kic": 10491544,
+  "period_d": 22.771932,
+  "answer_kic": 10491554,
+  "mechanism": "Direct-PRF",
+  "sep_arcsec": 4.4
+ },
+ {
+  "signal": "009602431-01",
+  "kic": 9602431,
+  "period_d": 3.556458,
+  "answer_kic": 9602595,
+  "mechanism": "Direct-PRF",
+  "sep_arcsec": 123.0
+ },
+ {
+  "signal": "009849884-01",
+  "kic": 9849884,
+  "period_d": 5.357469,
+  "answer_kic": 9971475,
+  "mechanism": "Col-Anomaly",
+  "sep_arcsec": 1507.6
+ },
+ {
+  "signal": "010383729-01",
+  "kic": 10383729,
+  "period_d": 0.734529,
+  "answer_kic": 10383620,
+  "mechanism": "Col-Anomaly",
+  "sep_arcsec": 245.6
+ },
+ {
+  "signal": "003235174-01",
+  "kic": 3235174,
+  "period_d": 359.056489,
+  "answer_kic": 3644542,
+  "mechanism": "Col-Anomaly",
+  "sep_arcsec": 1700.0
+ },
+ {
+  "signal": "004636565-01",
+  "kic": 4636565,
+  "period_d": 2.814031,
+  "answer_kic": 4445630,
+  "mechanism": "Col-Anomaly",
+  "sep_arcsec": 1217.5
+ },
+ {
+  "signal": "004914737-01",
+  "kic": 4914737,
+  "period_d": 8.653072,
+  "answer_kic": 4150611,
+  "mechanism": "Col-Anomaly",
+  "sep_arcsec": 3255.1
+ },
+ {
+  "signal": "008244295-02",
+  "kic": 8244295,
+  "period_d": 1.092074,
+  "answer_kic": 8244173,
+  "mechanism": "Col-Anomaly",
+  "sep_arcsec": 111.4
+ },
+ {
+  "signal": "011341314-01",
+  "kic": 11341314,
+  "period_d": 9.833087,
+  "answer_kic": 11235323,
+  "mechanism": "Col-Anomaly",
+  "sep_arcsec": 866.0
+ },
+ {
+  "signal": "008880003-02",
+  "kic": 8880003,
+  "period_d": 1.721277,
+  "answer_kic": 8879915,
+  "mechanism": "Col-Anomaly",
+  "sep_arcsec": 147.2
+ },
+ {
+  "signal": "005114623-05",
+  "kic": 5114623,
+  "period_d": 389.272274,
+  "answer_kic": 3858884,
+  "mechanism": "Cross-Talk",
+  "sep_arcsec": 7285.7
+ },
+ {
+  "signal": "009282769-01",
+  "kic": 9282769,
+  "period_d": 1.332546,
+  "answer_kic": 9899416,
+  "mechanism": "Cross-Talk",
+  "sep_arcsec": 7582.2
+ }
+]
