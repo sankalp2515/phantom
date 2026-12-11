@@ -2,19 +2,20 @@
 
 **Title:** Phantom: is that dip really from your star?
 
-**Tagline (200 chars):** Before telescope time goes to a planet candidate, Phantom walks a Relate graph to check whether the dip is another star's light. On live TESS candidates it found six.
+**Tagline (200 chars):** Before telescope time goes to a planet candidate, Phantom walks a Relate graph to check whether the dip is another star's light. On live TESS candidates it flags six contamination leads.
 
 **Try it (browser, no install, no account, no API key):** https://sankalp2515.github.io/phantom/
-- TOI-3063.01, an open TESS planet candidate with a Gaia eclipsing binary in the same pixel: https://sankalp2515.github.io/phantom/app.html?ex=toi3063
-- KOI-3132.01, still a NASA planet candidate: https://sankalp2515.github.io/phantom/app.html?ex=koi3132
-- A dip carried 1,990″ along a detector column: https://sankalp2515.github.io/phantom/app.html?ex=column
+- **A dip from 1,990″ away** (about 11 s the first time): https://sankalp2515.github.io/phantom/app.html?ex=column. Expect *contamination suspected*: source KIC 3339563, on the same CCD column in 4 of 4 seasons, with the graph walk Relate ran and the retrospective benchmark under it.
+- **TOI-3063.01, an open TESS planet candidate** (about 3 s): https://sankalp2515.github.io/phantom/app.html?ex=toi3063. Expect *contamination suspected* (a lead): a Gaia eclipsing binary 4.5″ away, closer than one TESS pixel, on the same clock and deep enough. Links to the ExoFOP and Gaia records, plus the next transit times.
+- **KOI-3132.01, still a NASA planet candidate:** https://sankalp2515.github.io/phantom/app.html?ex=koi3132
+- From a clone: `phantom vet --signal 002711606-01`
 
 **Code:** https://github.com/sankalp2515/phantom (public, MIT, topic `relate`). The README follows the same order as this page.
 
 ## Pitch
 AI can find a planet-like dip in seconds. It cannot tell you whether the dip came from that star. Phantom walks a Relate graph of the Kepler telescope's detector and names the star whose light most likely made the dip, with the route it took, before anyone spends telescope time on it.
 
-**On today's candidates.** We ran it on all 5,219 open TESS Objects of Interest, the live list that the TESS follow-up network observes. Six open planet candidates have a known Gaia DR3 eclipsing binary inside the same 21″ TESS pixel. In each case the binary's period matches, its eclipses fall on the TESS transit times, and it is deep enough to make the dip. Four of the six have no follow-up light curves recorded on ExoFOP, and no ExoFOP comment names a Gaia binary. A seventh candidate sits on a Gaia eclipsing binary at twice its period. With every transit time moved by half a period, Phantom finds no such matches. We then tested the six against TESS's own light curves, with predictions fixed by Gaia: TOI-3063.01's dips alternate in depth (7.3 vs 5.4 ppt, 5σ from equal), exactly as the binary's two eclipses do and as a planet cannot. Two more show a weak secondary eclipse where Gaia predicts it, and one does not. Observers get a watchlist with the next transit times. Try `phantom tess --toi 3063.01`.
+**On today's candidates.** We ran it on all 5,219 open TESS Objects of Interest, the live list that the TESS follow-up network observes. Six open planet candidates have a known Gaia DR3 eclipsing binary within one 21″ TESS pixel-width (4–10″ away). In each case the binary's period matches, its eclipses fall on the TESS transit times, and it is deep enough to make the dip. Four of the six have no follow-up light curves recorded on ExoFOP, and no ExoFOP comment names a Gaia binary. A seventh candidate sits on a Gaia eclipsing binary at twice its period. As a control for chance matches, moving every transit time by half a period gives none. These are leads for follow-up: which star actually dims still needs an observation. We then tested the six against TESS's own light curves, with predictions fixed by Gaia: TOI-3063.01's dips alternate in depth (7.3 vs 5.4 ppt, 5σ from equal), exactly as the binary's two eclipses do and as a planet cannot. Two more show a weak secondary eclipse where Gaia predicts it, and one does not. Observers get a watchlist with the next transit times. Try `phantom tess --toi 3063.01`.
 
 ## Inspiration
 In November 2026 two amateurs working with OpenAI's Codex and Astra searched the Kepler and TESS archives; one search flagged more than 200 Kepler signals, and the strongest candidates went to professional astronomers for review ([OpenAI](https://openai.com/index/searching-for-distant-planets-with-astra/)). Since August 2026, ExoFOP accepts community candidates only after peer-reviewed publication ([guidelines](https://exofop.ipac.caltech.edu/tess/candidate_help.php)). A planet-like dip is easy to find. The hard question is whether it came from the star you are looking at. Kepler watched about 200,000 stars through one shared detector, and light leaks: across the sky, through the optics, and along CCD columns. NASA rejected 2,162 of Kepler's 9,564 candidates because the light came from another star. The quick check everyone uses, a bright star within a minute of arc, cannot see a detector or optics route at all: 272 of the 1,859 Kepler cases with a traced source (about 15%) came that way.
@@ -45,7 +46,8 @@ A test checks that the browser and the CLI return identical verdicts and ranking
 
 ## How it uses Relate
 - **Mode: single file.** `phantom.rl` (54 MB) is committed. The CLI, the MCP server and `relate serve` open it read-only, so judges and agents query exactly the graph we evaluated, with no build step, no server and no way to change it. Every evidence report carries its checksum (`sha256 adc004b8f5e8b31d`).
-- **Browser:** Relate WASM cannot open a `.rl` file, so the page builds the same graph from `web/data/graph.json.gz` (exported from `phantom.rl`) in one transaction and keeps it in OPFS. A parity test checks browser = CLI.
+- **Browser:** Relate WASM cannot open a `.rl` file, so the page builds the same graph from `web/data/graph.json.gz` (exported from `phantom.rl`) in one transaction and keeps it in OPFS. TESS works the same way from `tess.rl`'s snapshot. A parity test checks browser = CLI.
+- **Agents:** the MCP tools call the same deterministic Cypher; the model only decides which tool to call and how to explain it. The agent runs in the docs are recordings of real sessions, labelled as such.
 - **What the graph models:** `(:Module)-[:HAS_OUTPUT]->(:Output)`, `(:Column)-[:NEXT]->(:Column)` (23,155 columns), `(:Star)-[:IMAGED_ON {season, row, col}]->(:Column)` (77,792 seasonal positions), `(:Star)-[:HAS_SIGNAL]->(:Signal)` (48,790 signals).
 
 ## Setup and run

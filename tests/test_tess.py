@@ -18,7 +18,7 @@ def con():
     return tess.connect(DB)
 
 
-# Open TESS planet candidates with a faint Gaia DR3 eclipsing binary inside the same 21" pixel that runs on the
+# Open TESS planet candidates with a faint Gaia DR3 eclipsing binary closer than one 21" TESS pixel that runs on the
 # same clock (found by Phantom, 10 Dec 2026; none named in ExoFOP comments at the time).
 FINDINGS = {
     "TOI-3063.01": "Gaia DR3 5258610764422238208",

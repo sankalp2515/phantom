@@ -1,6 +1,6 @@
 """Do the TESS light curves of Phantom's flagged TOIs carry the Gaia binary's fingerprint?
 
-Phantom flags a TOI when a Gaia DR3 eclipsing binary in the same TESS pixel runs on its clock. That match uses
+Phantom flags a TOI when a Gaia DR3 eclipsing binary closer than one TESS pixel-width runs on its clock. That match uses
 catalogues only. This script tests it against the TESS photometry itself, with predictions fixed in advance by Gaia:
 
 * An eclipsing binary has a secondary eclipse at a phase Gaia measured. If the TOI's dip is the binary's light,

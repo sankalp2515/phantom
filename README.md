@@ -4,14 +4,20 @@
 
 **Is that dip really from your star?** Phantom checks a Kepler or TESS planet candidate for light from another star. It names the star whose light most likely made the dip and shows the physical route it took: across the sky, through the telescope's optics, or along a CCD column. The routes are walks over a Relate graph of the Kepler detector.
 
-**New, on live TESS candidates:** checking all 5,219 open TESS Objects of Interest, Phantom finds **six with a known Gaia DR3 eclipsing binary inside the same 21″ pixel** that matches the period, the transit times and the depth, and a seventh whose own star is a Gaia eclipsing binary at twice its period. Four of the six have no follow-up light curves recorded on ExoFOP. Moving each transit time by half a period gives zero such matches. We then checked TESS's own light curves against predictions fixed by Gaia: **TOI-3063.01's dips alternate in depth (7.3 vs 5.4 ppt, 5σ from equal), as the binary's two eclipses do and a planet's cannot**; two more show a weak secondary eclipse where Gaia puts it, and one does not ([details](docs/tess.md#checked-against-tesss-own-light-curves)). Observers get a [watchlist with the next transit times](docs/tess-watchlist.csv). Details: [docs/tess.md](docs/tess.md). Try them in the browser, in the TESS tab: [TOI-3063.01](https://sankalp2515.github.io/phantom/app.html?ex=toi3063).
+**New, on live TESS candidates:** checking all 5,219 open TESS Objects of Interest, Phantom flags **six contamination leads: open candidates with a known Gaia DR3 eclipsing binary within one 21″ TESS pixel-width of the target** that matches the period, the transit times and the depth, and a seventh whose own star is a Gaia eclipsing binary at twice its period. Four of the six have no follow-up light curves recorded on ExoFOP. As a control, moving each transit time by half a period gives zero such matches; the control checks for chance matches, it does not measure accuracy on new candidates. Which star actually dims still needs an observation. We then checked TESS's own light curves against predictions fixed by Gaia: **TOI-3063.01's dips alternate in depth (7.3 vs 5.4 ppt, 5σ from equal), as the binary's two eclipses do and a planet's cannot**; two more show a weak secondary eclipse where Gaia puts it, and one does not ([details](docs/tess.md#checked-against-tesss-own-light-curves)). Observers get a [watchlist with the next transit times](docs/tess-watchlist.csv). Details: [docs/tess.md](docs/tess.md). Try them in the browser, in the TESS tab: [TOI-3063.01](https://sankalp2515.github.io/phantom/app.html?ex=toi3063).
 
 ## Try it
 
 **In your browser, no install, no account, no API key:** [https://sankalp2515.github.io/phantom/](https://sankalp2515.github.io/phantom/)
-The page downloads a 2 MB snapshot and builds the graph in Relate WASM (about 10 to 20 s the first time, with a progress bar; later visits open it from the browser's storage).
-- [KOI-3132.01, still listed by NASA as a planet candidate](https://sankalp2515.github.io/phantom/app.html?ex=koi3132): contamination suspected from the eclipsing binary KIC 9541127, 132″ away.
-- [002711606-01, a dip from 1,990″ away](https://sankalp2515.github.io/phantom/app.html?ex=column): KIC 3339563, sharing a detector column in 4 of 4 seasons.
+The page downloads a snapshot and builds the graph in Relate WASM, once per browser (Kepler: 2 MB, about 11 s; TESS: 1.4 MB, about 3 s; measured cold in a fresh browser). Later visits open it from the browser's storage.
+
+| Open this | Expected result |
+|---|---|
+| [002711606-01, a dip from 1,990″ away](https://sankalp2515.github.io/phantom/app.html?ex=column) | **Contamination suspected.** Source KIC 3339563, 1,990″ away, on the same CCD column in 4 of 4 seasons. The graph walk shows the four `IMAGED_ON` lanes and the `NEXT` chain; under it, the retrospective benchmark (22.27 → 3.29 candidate stars per signal). |
+| [TOI-3063.01, an open TESS planet candidate](https://sankalp2515.github.io/phantom/app.html?ex=toi3063) | **Contamination suspected** (a lead). Gaia DR3 5258610764422238208, 4.5″ away (closer than one 21″ TESS pixel), runs on twice the TOI period with eclipses 0.12 h from the transit times; it needs a 24% eclipse and Gaia measures 26%. Links to the ExoFOP and Gaia records, the next transit times, and the TESS light-curve check. |
+| [KOI-3132.01, still listed by NASA as a planet candidate](https://sankalp2515.github.io/phantom/app.html?ex=koi3132) | **Contamination suspected** from the eclipsing binary KIC 9541127, 132″ away, with the evidence report and its archival light-curve comparison. |
+
+One command reproduces the first case from a clone: `phantom vet --signal 002711606-01` (setup below).
 
 Each answer opens on the **graph walk**: the subgraph Relate traversed for that answer, drawn from the query rows as they come back. It shows one lane per observing season (`IMAGED_ON` to the star's column), the `NEXT` chain five columns each way, the stars on it, the sky neighbours within light-spread reach, the stars whose `:Signal` matches, and the look-alikes ruled out, each with its reason. Hover any node to see its properties. **Around the star** moves the same nodes to their true sky positions, and **Kepler field** shows all 19,803 stars. Your own inputs get a shareable link (`app.html?kic=…&period=…&epoch=…`, or `?signal=…`).
 
@@ -42,7 +48,7 @@ phantom tess --toi 3063.01
 ```
 TOI-3063.01 (TFOPWG: PC)
 VERDICT: CONTAMINATION SUSPECTED
-  Gaia DR3 5258610764422238208, a Gaia DR3 eclipsing binary 4" away (inside the same 21" TESS pixel), runs on half
+  Gaia DR3 5258610764422238208, a Gaia DR3 eclipsing binary 4" away (closer than one 21" TESS pixel), runs on half
   its period (0.03 sigma) and eclipses at this transit time (0.12 h off, 0.25 sigma over 1370 cycles). It would need
   a 24% eclipse on its own; its measured eclipse is 26%.
 ```

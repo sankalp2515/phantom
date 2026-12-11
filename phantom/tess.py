@@ -274,7 +274,7 @@ def verdict(res: dict) -> tuple[str, str, str]:
         need = f" It would need a {100 * s['needed_depth']:.0f}% eclipse on its own" if s["needed_depth"] else ""
         own = f"; its measured eclipse is {100 * s['depth']:.0f}%" if s["src"] == "GaiaEB" else \
               "; the target could not produce the neighbour's dip itself"
-        why = (f"{s['star']}, {what} {s['sep']:.0f}\" away" + (" (inside the same 21\" TESS pixel)" if s["sep"] < 21 else "") +
+        why = (f"{s['star']}, {what} {s['sep']:.0f}\" away" + (" (closer than one 21\" TESS pixel)" if s["sep"] < 21 else "") +
                f", runs on {_ratio_words(res['period'], s['period'])} ({s['psig']} sigma) and eclipses at this transit "
                f"time ({s['resid_h']} h off, {s['tsig']} sigma over {int(s['cycles'])} cycles).{need}{own}.")
         nxt = (f"Before follow-up, check {s['star']} for the eclipse: ground-based photometry that resolves it from the "

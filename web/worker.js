@@ -40,8 +40,13 @@ function counts() {
   };
 }
 
-async function open() {
-  await init();
+let inited = null;
+const ensureInit = () => (inited ??= init());   // one WASM start, shared by the Kepler and TESS stores
+
+async function open(m = {}) {
+  await ensureInit();
+  // A TESS link builds the small TESS store first (about 3 s), so its answer does not wait for the Kepler graph.
+  if (m.tessFirst) { try { await openTess(); } catch (e) { /* the TESS query reports its own error */ } }
   const meta = await (await fetch("./data/snapshot.json")).json();
   STORE = `phantom-${meta.hash.slice(0, 12)}`;
   let storage = "OPFS";
@@ -144,6 +149,7 @@ async function openTess() {
   if (tdb) return;
   if (topening) return topening;
   topening = (async () => {
+    await ensureInit();
     post({ type: "progress", label: "tess download", done: 0, total: 1 });
     const bytes = await (await fetch("./data/tess.json.gz")).arrayBuffer();
     const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].slice(0, 6).map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -204,7 +210,7 @@ const handlers = {
 self.onmessage = async (e) => {
   const m = e.data;
   if (m.type === "open") {
-    try { await open(); } catch (err) { post({ type: "error", error: String(err && err.message || err) }); }
+    try { await open(m); } catch (err) { post({ type: "error", error: String(err && err.message || err) }); }
     return;
   }
   try {

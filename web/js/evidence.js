@@ -97,6 +97,7 @@ export function renderEvidence(box, { rep, live }) {
   const routes = j ? j.coverage.routes_checked : null;
   const detectorLine = routes?.find((x) => x.startsWith("detector")) || (cov.every((c) => c.status === "none") ? "detector: not tested (no position in any season)" : null);
   let html = `<div class="ev-next"><h3>Next check before you commit telescope time</h3><ol>${checks.map((c) => `<li>${esc(c)}</li>`).join("")}</ol>
+    ${rep?.evidence?.done ? `<p class="ev-done">${esc(rep.evidence.done)}</p>` : ""}
     ${rep?.evidence ? `<p class="ev-link"><a class="line" href="${rep.evidence.href}">${esc(rep.evidence.label)}</a></p>` : ""}</div>
     <div class="ev-grid">
       <div><h3>Coverage</h3><ul class="covs">${seasonCells(cov)}</ul>${detectorLine && detectorLine.includes("not tested") ? `<p class="note mono">${esc(detectorLine)}</p>` : ""}</div>`;

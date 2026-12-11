@@ -84,7 +84,7 @@ export function verdict(res) {
     const need = s.needed_depth ? ` It would need a ${pyFixed(100 * s.needed_depth, 0)}% eclipse on its own` : "";
     const own = s.src === "GaiaEB" ? `; its measured eclipse is ${pyFixed(100 * s.depth, 0)}%`
       : "; the target could not produce the neighbour's dip itself";
-    const why = `${s.star}, ${what} ${pyFixed(s.sep, 0)}" away` + (s.sep < 21 ? ' (inside the same 21" TESS pixel)' : "")
+    const why = `${s.star}, ${what} ${pyFixed(s.sep, 0)}" away` + (s.sep < 21 ? ' (closer than one 21" TESS pixel)' : "")
       + `, runs on ${ratioWords(res.period, s.period)} (${pyStr(s.psig)} sigma) and eclipses at this transit `
       + `time (${pyStr(s.resid_h)} h off, ${pyStr(s.tsig)} sigma over ${Math.trunc(s.cycles)} cycles).${need}${own}.`;
     const nxt = `Before follow-up, check ${s.star} for the eclipse: ground-based photometry that resolves it from the `

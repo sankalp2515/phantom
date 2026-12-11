@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Phantom: check whether a Kepler or TESS planet dip came from another star</title>
-<meta name="description" content="Phantom names the Kepler or TESS star whose light made a planet-like dip and shows the route it took: across the sky, through the optics or down a detector column. On live TESS candidates it flags six. Built on Relate by Neo4j; runs in your browser.">
+<meta name="description" content="Phantom names the Kepler or TESS star whose light made a planet-like dip and shows the route it took: across the sky, through the optics or down a detector column. On live TESS candidates it flags six contamination leads. Built on Relate by Neo4j; runs in your browser.">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
 <meta name="theme-color" content="#08090b">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Phantom: is that dip really from your star?">
-<meta property="og:description" content="A Relate graph names the star whose light made a planet-like dip, and the route it took. On live TESS candidates it flags six.">
+<meta property="og:description" content="A Relate graph names the star whose light made a planet-like dip, and the route it took. On live TESS candidates it flags six contamination leads.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2308090b'/%3E%3Ccircle cx='10' cy='13' r='6' fill='none' stroke='%23eef0ea' stroke-width='2.2'/%3E%3Ccircle cx='18' cy='6.5' r='2.6' fill='%23c8f031'/%3E%3C/svg%3E">
@@ -54,7 +54,7 @@
       <div class="hero-grid">
         <div data-enter>
           <h1 id="h1"><span class="reveal-line"><span>Is that dip</span></span><span class="reveal-line"><span>really from</span></span><span class="reveal-line"><span>your star?</span></span></h1>
-          <p class="lede">Phantom names the star whose light made a planet-like dip, and shows the route it took: across the sky, through the optics, or down a detector column. On today's TESS candidates it flags six.</p>
+          <p class="lede">Phantom names the star whose light made a planet-like dip, and shows the route it took: across the sky, through the optics, or down a detector column. On today's TESS candidates it flags six contamination leads.</p>
           <div class="actions">
             <a class="btn primary" href="app.html">Check a candidate <span class="arr" aria-hidden="true">→</span></a>
             <a class="btn" href="case.html">Read the KOI-3132.01 case</a>
@@ -227,6 +227,7 @@
               <li class="end"><b data-k="sources">–</b><span>plausible sources</span></li>
               <li class="ms mono" data-k="ms"></li>
             </ol>
+            <p class="walk-bench" data-bench hidden></p>
             <div class="answer" data-answer hidden>
               <section class="evidence" data-evidence hidden aria-label="Evidence report"></section>
               <div class="answer-grid"><div data-route></div><div data-suspects></div></div>
@@ -330,7 +331,7 @@ WHERE abs(ps.period * round(plong / pshort) - plong)
         <details><summary>Does Phantom find planets?<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>No. It screens a dip for light from another star and names the most likely source. "No known conflict" means no catalogued signal can explain the dip. It never confirms a planet.</p></div></details>
         <details><summary>Is the data real?<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>Yes. Kepler DR25 inputs via EphemMatch (MIT) and the NASA Exoplanet Archive. A provenance script compares every input with its upstream file byte for byte and with live archive queries. <a href="https://github.com/sankalp2515/phantom/blob/main/data/PROVENANCE.md">See the audit</a>.</p></div></details>
         <details><summary>Why does this need a graph?<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>The detector route is a chain: a star, its position each season, its column, the neighbouring columns, another star, that star's signal. In Relate it is one quantified path pattern. A sky search has no way to express it.</p></div></details>
-        <details><summary>What about TESS?<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>Yes, for live TOIs. A second Relate store holds every TOI from ExoFOP and the Gaia DR3 eclipsing binaries within 3′ of them. One Cypher statement finds any star within reach whose signal runs on the same clock, and a dilution check asks whether it is bright enough to make the dip. Six open planet candidates have a Gaia binary inside the same 21″ TESS pixel that does all three. TESS's own light curve backs the first: TOI-3063.01's dips alternate in depth, 7.3 and 5.4 ppt, as the binary's two eclipses do and a planet's cannot. Try them in the TESS tab. A detector graph like Kepler's (cameras, CCDs, sectors) is the next step.</p></div></details>
+        <details><summary>What about TESS?<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>Yes, for live TOIs. A second Relate store holds every TOI from ExoFOP and the Gaia DR3 eclipsing binaries within 3′ of them. One Cypher statement finds any star within reach whose signal runs on the same clock, and a dilution check asks whether it is bright enough to make the dip. Six open planet candidates have a Gaia binary closer than one 21″ TESS pixel-width that does all three. TESS's own light curve backs the first: TOI-3063.01's dips alternate in depth, 7.3 and 5.4 ppt, as the binary's two eclipses do and a planet's cannot. Try them in the TESS tab. A detector graph like Kepler's (cameras, CCDs, sectors) is the next step.</p></div></details>
         <details><summary>Can my agent use it?<span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>Yes. Install the package with the <code>mcp</code> extra and point your client at <code>python -m phantom.mcp_server</code>. All six tools (vet_candidate, vet_known_signal, explain_route, find_family, evidence_report, vet_toi) are read-only and need no API key.</p></div></details>
       </div>
     </div>

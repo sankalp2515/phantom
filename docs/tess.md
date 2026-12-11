@@ -1,4 +1,4 @@
-# Phantom for TESS: six open planet candidates with a known eclipsing binary in the same pixel
+# Phantom for TESS: six open planet candidates with a known eclipsing binary within one pixel-width
 
 TESS is NASA's active planet-hunting survey. Its pixels are 21″ wide, five times Kepler's, so light from a faint neighbouring eclipsing binary often falls inside the target's aperture and looks like a planet's transit. TESS lists every promising signal as a TOI (TESS Object of Interest). The TESS Follow-up Observing Program (TFOP), a network of professional and amateur observers, then spends telescope time deciding which TOIs are real.
 
@@ -6,7 +6,7 @@ Phantom asks one question of each open TOI: **does a catalogued star within 3′
 
 ## The finding
 
-Six open TOIs have a Gaia DR3 eclipsing binary 4–10″ away, inside the same TESS pixel. In each case:
+Six open TOIs have a Gaia DR3 eclipsing binary 4–10″ away, closer than one 21″ TESS pixel-width. (Separation on the sky only: whether both stars fall on the same detector pixel depends on where the pixel boundaries lie, which needs the pixel data.) In each case:
 
 - **The periods agree** within 0.4σ, and for four of the six within 0.05σ, using each catalogue's own stated errors.
 - **The eclipses land on the transits.** Gaia's eclipse times, carried forward 460–1,580 orbits to the TESS epoch, fall within 0.1–1.4 h of the TESS transit time (6 h for TOI-5008.01, whose timing error is ±14 h).
@@ -25,7 +25,7 @@ When we checked, all six were open "PC" (planet candidate) on ExoFOP, with recor
 
 **A seventh, on the target itself.** TOI-3142.01 (TIC 387791274, PC) sits on Gaia DR3 5854299913520272000, an eclipsing binary at 0.0″. The binary's period is exactly twice the TOI's, and its eclipse times match to 0.05 h. TESS sees both of its eclipses and reads them as one transit every half orbit, the usual way an eclipsing binary passes for a planet.
 
-**What we claim:** for each of these six, a known eclipsing binary in the same pixel explains the dip on period, timing and depth, so it should be checked before any telescope time goes to the planet hypothesis.
+**What we claim:** for each of these six, a known eclipsing binary within one pixel-width explains the dip on period, timing and depth, so it should be checked before any telescope time goes to the planet hypothesis.
 
 **What we do not claim:** that any of them is a false positive. Only a pixel-level or ground-based check can settle that. The "next check" in each report says what to look at and when.
 
@@ -78,7 +78,7 @@ A neighbouring TOI with the same clock is **not** counted as contamination. When
 | Check | Result |
 |---|---|
 | Open TOIs vetted | 5,219 (in 7.5 s) |
-| Contamination suspected | **6**, all by a Gaia eclipsing binary in the same pixel |
+| Contamination suspected | **6**, all by a Gaia eclipsing binary within one pixel-width |
 | Eclipsing binary at the target's own position | 1 (TOI-3142.01) |
 | Leads that need a period alias (Gaia binary matches the timing at a 1:4 or 1:5 ratio) | 2 (TOI-3064.01, TOI-3698.01) |
 | Same signal as another TOI (host star unresolved) | 69 |

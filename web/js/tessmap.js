@@ -78,7 +78,7 @@ export function mountTessMap({ canvas, tip }) {
       g.stroke();
       g.strokeStyle = rgba(K.acc, 0.7 * ga); g.lineWidth = 1.4;
       g.strokeRect(cx - (PIX / 2) * sc, cy - (PIX / 2) * sc, PIX * sc, PIX * sc);
-      if (z > 0.6 && D.zooms) label("the target's 21″ TESS pixel", cx - (PIX / 2) * sc, cy - (PIX / 2) * sc - 9, K.acc, ga * seg(z, 0.6, 1), 11);
+      if (z > 0.6 && D.zooms) label("one 21″ TESS pixel, centred on the target", cx - (PIX / 2) * sc, cy - (PIX / 2) * sc - 9, K.acc, ga * seg(z, 0.6, 1), 11);
     }
     // the point-index search: a ring that sweeps out to 3′
     const ring = ease(seg(t, 0.1, 1.1));

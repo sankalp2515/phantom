@@ -1,5 +1,5 @@
 {
- "method": "Phantom flags a TOI when a Gaia DR3 eclipsing binary in the same TESS pixel runs on its clock. That match uses\ncatalogues only. This script tests it against the TESS photometry itself, with predictions fixed in advance by Gaia:",
+ "method": "Phantom flags a TOI when a Gaia DR3 eclipsing binary closer than one TESS pixel-width runs on its clock. That match uses\ncatalogues only. This script tests it against the TESS photometry itself, with predictions fixed in advance by Gaia:",
  "results": [
   {
    "toi": "TOI-3063.01",

@@ -23,7 +23,7 @@ On December 11, 2026 IST, a fresh Claude Code session (`claude -p`, model `claud
 
 | MCP call | Returned evidence |
 |---|---|
-| `vet_toi(toi="4870.01")` | **Contamination suspected.** Gaia DR3 5409588485596696832, an eclipsing binary 5.7″ away inside the same TESS pixel: period 1.81191 d against the TOI's 1.81192 d (0.03σ), eclipses 0.46 h from the transit times over 1,432 cycles (0.64σ), needs a 5.0% eclipse, Gaia measures 8.8%. |
+| `vet_toi(toi="4870.01")` | **Contamination suspected.** Gaia DR3 5409588485596696832, an eclipsing binary 5.7″ away, closer than one 21″ TESS pixel: period 1.81191 d against the TOI's 1.81192 d (0.03σ), eclipses 0.46 h from the transit times over 1,432 cycles (0.64σ), needs a 5.0% eclipse, Gaia measures 8.8%. |
 
 One tool call, 21 s, three turns. The agent:
 - connected the binary to the ExoFOP comment about a "possible offset on nearby TIC 446135867 (Tmag ~15.7)" and said it is probably the same star;

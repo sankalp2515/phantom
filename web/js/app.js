@@ -25,7 +25,8 @@ const MECH = {
 // `report` names the file `phantom report` wrote for exactly these inputs (web/data/reports/)
 const EXAMPLES = {
   koi3132: { mode: "known", f: { signal: "KOI-3132.01" }, report: "koi3132",
-    evidence: { href: "case.html", label: "Archival evidence: the light curves, pixels and NASA's records for KOI-3132.01" } },
+    evidence: { href: "case.html", label: "Archival evidence: the light curves, pixels and NASA's records for KOI-3132.01",
+      done: "Check 2 is done (our analysis of the archived Kepler light curves, not a NASA disposition): folded on the binary's period, KOI-3132.01's light curve is a scaled copy of KIC 9541127's around the whole orbit. The binary's curve fits with χ² 25.6 against 106.9 for a planet; three unrelated control stars show nothing. Check 1, the difference image, is still open." } },
   column: { mode: "known", f: { signal: "002711606-01" }, report: "column" },
   astra: { mode: "new", f: { kic: 5689121, period: 13.769448, epoch: 797.245431, depth: 2348, ra: 285.907827, dec: 40.941988, kepmag: 16.332 }, report: "astra" },
   outfield: { mode: "new", f: { period: 7, ra: 10, dec: -30 }, report: "outfield" },
@@ -60,7 +61,8 @@ export function mountApp(root, { autostart = true } = {}) {
     const id = ++seq; pending.set(id, { res, rej }); worker.postMessage({ ...msg, id });
   });
 
-  function start() {
+  const isTess = (q) => typeof q === "string" ? EXAMPLES[q]?.mode === "tess" : !!(q && (q.toi || q.tperiod));
+  function start(tessFirst = false) {
     if (worker) return;
     readyState = "loading";
     root.classList.add("loading");
@@ -71,12 +73,12 @@ export function mountApp(root, { autostart = true } = {}) {
       const m = e.data;
       if (m.type === "progress") return progress(m);
       if (m.type === "ready") return ready(m);
-      if (m.type === "error") { $("[data-status]").textContent = "Relate failed to start: " + m.error; $("[data-step]").textContent = m.error; return; }
+      if (m.type === "error") { $("[data-status]").textContent = "Relate failed to start: " + m.error + ". Reload the page to try again."; $("[data-step]").textContent = m.error; return; }
       const p = pending.get(m.id); if (!p) return;
       pending.delete(m.id);
       m.error ? p.rej(new Error(m.error)) : p.res({ result: m.result, ms: m.ms });
     };
-    worker.postMessage({ type: "open" });
+    worker.postMessage({ type: "open", tessFirst });
   }
 
   function progress(m) {
@@ -269,6 +271,7 @@ export function mountApp(root, { autostart = true } = {}) {
   });
   function setMode(m) {
     mode = m;
+    root.classList.toggle("tess-mode", m === "tess");   // the TESS tab has its own store; Kepler's build overlay stays out of its way
     tabs.forEach((b) => { const on = b.dataset.mode === m; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
     root.querySelectorAll(".mode").forEach((d) => { d.hidden = d.dataset.mode !== m; });
     root.querySelectorAll(".examples[data-set]").forEach((d) => { d.hidden = (d.dataset.set === "tess") !== (m === "tess"); });
@@ -278,7 +281,10 @@ export function mountApp(root, { autostart = true } = {}) {
   form.addEventListener("submit", (e) => { e.preventDefault(); example = null; root.querySelectorAll("[data-ex]").forEach((b) => b.setAttribute("aria-pressed", "false")); check(); });
   root.querySelectorAll("[data-ex]").forEach((b) => b.addEventListener("click", () => runExample(b.dataset.ex)));
   function runExample(name) {
-    if (readyState !== "ready") { queued = name; start(); return; }
+    if (readyState !== "ready") {
+      // TESS answers come from their own store: ask now, while the Kepler graph keeps building
+      if (isTess(name)) start(true); else { queued = name; start(); return; }
+    }
     const ex = EXAMPLES[name];
     example = ex;
     root.querySelectorAll("[data-ex]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ex === name)));
@@ -291,7 +297,9 @@ export function mountApp(root, { autostart = true } = {}) {
 
   // a shared link with your own inputs: ?signal=… or ?kic=…&period=…&epoch=…
   function runCustom(q) {
-    if (readyState !== "ready") { queued = q; start(); return; }
+    if (readyState !== "ready") {
+      if (isTess(q)) start(true); else { queued = q; start(); return; }
+    }
     example = null;
     root.querySelectorAll("[data-ex]").forEach((b) => b.setAttribute("aria-pressed", "false"));
     setMode(q.signal ? "known" : q.source ? "family" : q.toi || q.tperiod ? "tess" : "new");
@@ -364,7 +372,10 @@ export function mountApp(root, { autostart = true } = {}) {
     } catch (err) {
       show();
       $("[data-verdict]").className = "verdict err";
-      $("[data-verdict]").innerHTML = `<div class="state">Could not check</div><p class="why">${esc(err.message)}</p>`;
+      showBench("none");
+      $("[data-verdict]").innerHTML = `<div class="state">Could not check</div><p class="why">${esc(err.message)}</p>`
+        + (/^(Enter|A period|Give|No |KIC|period|epoch)/.test(err.message) ? "" : `<p><button type="button" class="btn" data-retry>Try again</button></p>`);
+      $("[data-retry]")?.addEventListener("click", () => check());
       $("[data-route]").innerHTML = ""; $("[data-suspects]").innerHTML = ""; $("[data-evidence]").hidden = true;
       walkSeq++; walkView.clear(); tessMap.clear(); funnel.hidden = true; viewbar.hidden = true; setView("sky");
     } finally {
@@ -381,6 +392,37 @@ export function mountApp(root, { autostart = true } = {}) {
   }
 
   // ---------- vet answer ----------
+  // The observer's decision, next to the verdict; the full checks are in the evidence report below.
+  function keplerDecision(r) {
+    const top = r.verdict === "contamination suspected" ? topSource(r) : null;
+    return top ? `<p class="decide"><b>Before you book telescope time:</b> check the target's pixels at KIC ${top.kic}'s eclipse times. The full checks are in the report below.</p>` : "";
+  }
+  // Public records behind the answer, so every catalogue fact can be checked at its source.
+  const NEA = (id) => `https://exoplanetarchive.ipac.caltech.edu/overview/${encodeURIComponent(id)}`;
+  function keplerRecords(r) {
+    if (!r.kic) return "";
+    const top = r.verdict === "contamination suspected" ? topSource(r) : null;
+    const links = [`<a href="${NEA("KIC " + r.kic)}" target="_blank" rel="noopener">KIC ${r.kic}</a>`];
+    if (top) links.push(`<a href="${NEA("KIC " + top.kic)}" target="_blank" rel="noopener">KIC ${top.kic}</a>`);
+    return `<p class="records">Records at the NASA Exoplanet Archive: ${links.join(" · ")}. Periods, transit times and detector positions come from Kepler DR25; separations, routes and timing residuals are calculated by Phantom.</p>`;
+  }
+  // One retrospective comparison under the graph walk: what the detector graph adds over timing alone.
+  let BENCH = null;
+  function showBench(kind) {
+    const el = $("[data-bench]");
+    if (!el) return;   // the home page embeds the app without it
+    if (kind !== "kepler") { el.hidden = true; return; }
+    const fill = (e) => {
+      const G = e.arms["G graph"]["clean (DR25 flag 0)"], T = e.arms["T timing only, no geometry"]["clean (DR25 flag 0)"];
+      el.innerHTML = `<b>Retrospective check, ${fmt.format(G.n)} DR25 cases with a published source:</b> matching period and timing alone leaves `
+        + `<b>${T.mean_candidate_stars}</b> candidate stars per signal; walking the detector graph leaves <b>${G.mean_candidate_stars}</b> and names the published source first in ${fmt.format(G.hit1)}. `
+        + `<a href="method.html">How this was measured</a>`;
+      el.hidden = false;
+    };
+    if (BENCH) return fill(BENCH);
+    fetch("data/eval.json").then((x) => x.json()).then((e) => { BENCH = e; fill(e); }).catch(() => { el.hidden = true; });
+  }
+
   async function showVet(r, ms) {
     show();
     const v = VERDICT[r.verdict] || { cls: "", say: r.verdict };
@@ -391,7 +433,10 @@ export function mountApp(root, { autostart = true } = {}) {
     $("[data-verdict]").className = `verdict ${v.cls}`;
     $("[data-verdict]").innerHTML = `<div class="state">${esc(v.say)}</div><p class="why">${esc(r.why)}</p>
       ${r.verdict === "no known conflict detected" ? `<p class="caveat">${CAVEAT}</p>` : ""}
-      <div class="meta num">${r.signal ? esc(r.signal) + " · " : ""}KIC ${r.kic ?? "-"} · ${where} · answered by Relate in ${ms} ms</div>`;
+      ${keplerDecision(r)}
+      <div class="meta num">${r.signal ? esc(r.signal) + " · " : ""}KIC ${r.kic ?? "-"} · ${where} · answered by Relate in ${ms} ms</div>
+      ${keplerRecords(r)}`;
+    showBench("kepler");
     const sus = r.suspects;
     SKY.overlay = { kind: "vet", target: t, suspects: [] };
     if (sus.length) {
@@ -523,6 +568,32 @@ export function mountApp(root, { autostart = true } = {}) {
     v.className = "verdict waiting";
     v.innerHTML = `<div class="state">Building the TESS graph</div><p class="why">Starting…</p><div class="meta num">Once per browser: 8,074 TOIs and 4,534 Gaia DR3 eclipsing binaries, in a second Relate store.</div>`;
   }
+  // A Gaia DR3 eclipsing-binary row, straight from the ESA Gaia archive (the columns Phantom reads).
+  const gaiaRecord = (id) => "https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=csv&QUERY="
+    + encodeURIComponent(`SELECT source_id, frequency, reference_time, derived_primary_ecl_phase, derived_primary_ecl_depth, derived_secondary_ecl_phase, derived_secondary_ecl_depth FROM gaiadr3.vari_eclipsing_binary WHERE source_id=${id}`);
+  const tessLead = (r) => r.matches.find((m) => m.src === "GaiaEB" && m.plausible && m.tsig !== null) || null;
+  function tessDecision(r) {
+    const m = tessLead(r);
+    if (!m || !["contamination suspected", "eclipsing binary at this position"].includes(r.verdict)) return "";
+    return m.same_star ? `<p class="decide"><b>Before you book telescope time:</b> look for unequal alternate dips and a secondary eclipse in the TESS light curve.</p>`
+      : `<p class="decide"><b>Before you book telescope time:</b> resolve ${esc(m.star)}, ${m.sep}″ away, from the target at the predicted transit times below, or check the TESS pixels for a centroid shift toward it.</p>`;
+  }
+  function tessRecords(r) {
+    const m = tessLead(r), links = [];
+    if (r.tic) links.push(`<a href="https://exofop.ipac.caltech.edu/tess/target.php?id=${encodeURIComponent(r.tic)}" target="_blank" rel="noopener">${esc(r.toi || "TIC " + r.tic)} on ExoFOP</a>`);
+    if (m && /^Gaia DR3 \d+$/.test(m.star)) links.push(`<a href="${gaiaRecord(m.star.slice(9))}" target="_blank" rel="noopener">${esc(m.star)}, eclipsing-binary row in the ESA Gaia archive</a>`);
+    return `<p class="records">${links.length ? "Records: " + links.join(" · ") + ". " : ""}Periods, transit times, depths and positions come from the ExoFOP TOI table (10 Dec 2026) and Gaia DR3; separation, period ratio, timing offset and the needed depth are calculated by Phantom. Which star actually dims still needs an observation.</p>`;
+  }
+  // The TESS light-curve check (analysis/tess_lightcurves.py, eval/tess_lightcurves.json), for the cases it covered.
+  const LC = {
+    "TOI-3063.01": "Alternate dips are 7.3 and 5.4 ppt (0.74 ± 0.05, 5σ from equal), as the binary's two eclipses are. A planet's dips would all be the same depth.",
+    "TOI-4870.01": "A weak dip (980 ± 410 ppm, 2.4σ) at the phase of the binary's secondary eclipse; Gaia predicts 1,680 ppm.",
+    "TOI-3258.01": "A weak dip (280 ± 110 ppm, 2.6σ) at the phase of the binary's secondary eclipse; Gaia predicts 500 ppm.",
+    "TOI-4876.01": "The binary's predicted secondary eclipse (660 ppm) is not seen (−230 ± 290 ppm). This counts against the binary.",
+    "TOI-3143.01": "Not testable: the predicted secondary eclipse (280 ppm) is below the light curve's noise.",
+    "TOI-5008.01": "Not testable: the TOI's ephemeris does not line the dips up across sectors.",
+    "TOI-3142.01": "Both eclipses are clearly present; their depth ratio (0.93) differs from Gaia's (0.61).",
+  };
   const bjdToUTC = (b) => new Date((b - 2440587.5) * 86400000).toISOString().slice(0, 16).replace("T", " ") + " UTC";
   function showTess(w) {
     walkSeq++;
@@ -532,7 +603,10 @@ export function mountApp(root, { autostart = true } = {}) {
     const built = tessInfo && tessInfo.built ? ` · TESS graph built in ${(tessInfo.ms / 1000).toFixed(1)} s` : "";
     $("[data-verdict]").innerHTML = `<div class="state">${esc(v.say)}</div><p class="why">${esc(r.why)}</p>
       ${r.verdict === "no known conflict detected" ? `<p class="caveat">Phantom checks catalogued signals only. Most TESS false positives are found by ground-based photometry on stars no catalogue lists as variable.</p>` : ""}
-      <div class="meta num">${r.toi ? `${esc(r.toi)} · TIC ${r.tic} · TFOPWG ${esc(r.disposition || "no disposition")} · ` : "your position · "}answered by Relate in ${w.ms} ms${built}</div>`;
+      ${tessDecision(r)}
+      <div class="meta num">${r.toi ? `${esc(r.toi)} · TIC ${r.tic} · TFOPWG ${esc(r.disposition || "no disposition")} · ` : "your position · "}answered by Relate in ${w.ms} ms${built}</div>
+      ${tessRecords(r)}`;
+    showBench("tess");
     tessMap.show(w);
     viewbar.hidden = false;
     setView("tess");
@@ -547,6 +621,7 @@ export function mountApp(root, { autostart = true } = {}) {
     const cmd = r.toi ? `phantom tess --toi ${r.toi.replace("TOI-", "")}` : `phantom tess --ra ${r.ra} --dec ${r.dec} --period ${r.period}${r.epoch !== null ? " --epoch-bjd " + r.epoch : ""}${r.depth ? " --depth " + Math.round(r.depth * 1e6) : ""}${r.tmag ? " --tmag " + r.tmag : ""}`;
     let html = `<h3>Next check</h3><p class="lead">${esc(r.next_check || "Nothing catalogued to check. A centroid or difference-image test on the TESS pixels is the next step before follow-up.")}</p>`;
     if (r.next_transits_bjd) html += `<p class="note">Predicted next transits: ${r.next_transits_bjd.map((b) => `<span class="num">BJD ${b.toFixed(3)}</span> (${bjdToUTC(b)})`).join(", ")}.</p>`;
+    if (LC[r.toi]) html += `<p class="note"><b>TESS light-curve check:</b> ${esc(LC[r.toi])} <a href="https://github.com/sankalp2515/phantom/blob/main/docs/tess.md#checked-against-tesss-own-light-curves" target="_blank" rel="noopener">Method and data</a></p>`;
     if (r.comment) html += `<p class="note">ExoFOP comment: “${esc(r.comment)}”</p>`;
     html += `<p class="note">The same answer on the command line: <code>${esc(cmd)}</code></p>`;
     $("[data-route]").innerHTML = html;
@@ -573,6 +648,7 @@ export function mountApp(root, { autostart = true } = {}) {
   }
 
   async function showFamily(f, ms) {
+    showBench("family");
     show();
     const counts = {};
     for (const e of f.echoes) counts[e.mechanism] = (counts[e.mechanism] || 0) + 1;
@@ -595,8 +671,7 @@ export function mountApp(root, { autostart = true } = {}) {
     lastArgs = null;
   }
 
-  root.querySelector("[data-start]")?.addEventListener("click", start);
-  if (autostart) start();
+  root.querySelector("[data-start]")?.addEventListener("click", () => start());
   const qs = new URLSearchParams(location.search), ex = qs.get("ex");
   if (root.dataset.deeplink !== "off") {
     if (ex && EXAMPLES[ex]) queued = ex;
@@ -612,5 +687,9 @@ export function mountApp(root, { autostart = true } = {}) {
       for (const k of ["kic", "period", "epoch", "depth", "ra", "dec", "kepmag"]) if (qs.get(k)) queued[k] = qs.get(k);
     }
   }
+  if (queued && isTess(queued)) {   // a TESS link answers from the TESS store without waiting for Kepler's
+    const q = queued; queued = null;
+    typeof q === "string" ? runExample(q) : runCustom(q);
+  } else if (autostart) start();
   return { start };
 }
