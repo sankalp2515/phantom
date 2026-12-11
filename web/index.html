@@ -32,13 +32,16 @@
       Phantom
     </a>
     <ul id="menu">
-      <li><a href="app.html">Product</a></li>
+      <li><a href="#routes">How it works</a></li>
+      <li><a href="#tess">TESS leads</a></li>
       <li><a href="case.html">KOI-3132.01</a></li>
       <li><a href="method.html">Method</a></li>
-      <li><a href="judges.html">For judges</a></li>
+      <li><a href="verify.html">Verify</a></li>
       <li><a href="https://github.com/sankalp2515/phantom">GitHub</a></li>
+      <li class="m-only"><a href="app.html">Open the app</a></li>
     </ul>
     <div class="tools">
+      <a class="btn primary nav-cta" href="app.html">Open the app</a>
       <button class="theme" type="button" aria-label="Switch theme">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
       </button>
@@ -124,6 +127,33 @@
         </dl>
         <div class="actions" style="margin-top:28px"><a class="btn" href="case.html">Read the full case <span class="arr" aria-hidden="true">→</span></a></div>
       </div>
+    </div>
+  </section>
+
+  <section id="tess" aria-labelledby="tess-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="tess-h">Six live TESS candidates to check first.</h2>
+        <p>Phantom checked all 5,219 open TESS planet candidates. For six of them, a Gaia DR3 eclipsing binary closer than one 21″ TESS pixel runs on the same clock and is deep enough to make the dip. These are leads for follow-up: which star dims still needs an observation.</p>
+      </div>
+      <dl class="stats">
+        <div class="stat"><dt class="sr">Open TOIs checked</dt><dd class="v num" style="margin:0">5,219</dd><p>open TESS candidates checked in 7.5 s, from one Relate file.</p></div>
+        <div class="stat"><dt class="sr">Contamination leads</dt><dd class="v num" style="margin:0">6</dd><p>with a Gaia eclipsing binary on the same clock; four have no follow-up light curves on ExoFOP.</p></div>
+        <div class="stat"><dt class="sr">Control</dt><dd class="v num" style="margin:0">0</dd><p>leads when every transit time is moved half a period: the matches are not chance.</p></div>
+        <div class="stat"><dt class="sr">TESS light curve</dt><dd class="v num" style="margin:0">5σ</dd><p>TOI-3063.01's dips alternate in depth, as the binary's two eclipses do. A planet's would not.</p></div>
+      </dl>
+      <div class="scroll-x" style="margin-top:32px"><table class="data-table text">
+        <thead><tr><th>Candidate</th><th>Gaia DR3 eclipsing binary</th><th>Away</th><th>Timing offset</th><th>Eclipse it needs</th><th>TESS light-curve check</th></tr></thead>
+        <tbody>
+<tr><td><a href="app.html?toi=TOI-3063.01">TOI-3063.01</a></td><td>5258610764422238208</td><td class="num">4.5″</td><td class="num">0.12 h</td><td class="num">24%</td><td>alternate dips 7.3 vs 5.4 ppt (5σ)</td></tr>
+<tr><td><a href="app.html?toi=TOI-4870.01">TOI-4870.01</a></td><td>5409588485596696832</td><td class="num">5.7″</td><td class="num">0.46 h</td><td class="num">5%</td><td>weak secondary at Gaia's phase (2.4σ)</td></tr>
+<tr><td><a href="app.html?toi=TOI-3258.01">TOI-3258.01</a></td><td>5190786869949701248</td><td class="num">5.5″</td><td class="num">0.15 h</td><td class="num">29%</td><td>weak secondary at Gaia's phase (2.6σ)</td></tr>
+<tr><td><a href="app.html?toi=TOI-4876.01">TOI-4876.01</a></td><td>5352014650847002368</td><td class="num">6.6″</td><td class="num">1.4 h</td><td class="num">7%</td><td>predicted secondary not seen</td></tr>
+<tr><td><a href="app.html?toi=TOI-3143.01">TOI-3143.01</a></td><td>5853391820057551616</td><td class="num">10.4″</td><td class="num">0.07 h</td><td class="num">15%</td><td>not testable</td></tr>
+<tr><td><a href="app.html?toi=TOI-5008.01">TOI-5008.01</a></td><td>5958084289208324992</td><td class="num">6.0″</td><td class="num">6.12 h</td><td class="num">19%</td><td>not testable</td></tr>
+        </tbody>
+      </table></div>
+      <p class="fine">Each candidate opens its live check, with the Gaia and ExoFOP records and the next transit times. <a class="line" href="https://github.com/sankalp2515/phantom/blob/main/docs/tess.md">Method, light-curve test and limits</a></p>
     </div>
   </section>
 
@@ -317,11 +347,11 @@ WHERE abs(ps.period * round(plong / pshort) - plong)
   <section id="proof" aria-labelledby="proof-h">
     <div class="wrap">
       <div class="head">
-        <h2 id="proof-h">Measured on 1,859 published cases.</h2>
-        <p>Kepler's DR25 catalogue traced 1,859 contaminated signals to their source. Phantom never sees those answers; it has to find each source by walking the graph.</p>
+        <h2 id="proof-h">Measured, with the answers held out.</h2>
+        <p>Kepler's DR25 catalogue traced 1,859 contaminated signals to their source. Phantom never sees those answers; it has to find each source by walking the graph. An agent test, registered before it ran, asks the same question of a Claude agent with and without the graph.</p>
       </div>
       <div class="stats" data-stats></div>
-      <p class="fine">The labels come from DR25's ephemeris match, the method Phantom re-implements, so agreement shows a faithful implementation, not accuracy on new candidates. <a class="line" href="method.html">Read the method and its limits</a></p>
+      <p class="fine">The labels come from DR25's ephemeris match, the method Phantom re-implements, so agreement shows a faithful implementation, not accuracy on new candidates. <a class="line" href="method.html">Read the method and its limits</a> · <a class="line" href="https://github.com/sankalp2515/phantom/blob/main/eval/agent_ab/RESULTS.md">Agent test results and transcripts</a></p>
     </div>
   </section>
 
@@ -352,7 +382,7 @@ WHERE abs(ps.period * round(plong / pshort) - plong)
       <div class="word"><canvas data-word role="img" aria-label="Phantom"></canvas></div>
       <footer class="foot">
         <span>Data: Kepler DR25, NASA Exoplanet Archive. Method: Coughlin et al. 2014; Thompson et al. 2018. Built on Relate by Neo4j.</span>
-        <nav aria-label="Footer"><a href="app.html">Product</a><a href="case.html">KOI-3132.01</a><a href="method.html">Method</a><a href="judges.html">For judges</a><a href="https://github.com/sankalp2515/phantom">GitHub</a></nav>
+        <nav aria-label="Footer"><a href="app.html">Open the app</a><a href="case.html">KOI-3132.01</a><a href="method.html">Method</a><a href="verify.html">Verify</a><a href="https://github.com/sankalp2515/phantom">GitHub</a></nav>
       </footer>
     </div>
   </section>

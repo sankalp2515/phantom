@@ -15,7 +15,7 @@ export async function renderStats(box) {
   const conf = e.independent.CONFIRMED;
   const tiles = [
     [`${fmt.format(clean.hit1)}<small> / ${fmt.format(clean.n)}</small>`, `clean cases where Phantom names the published source first. Matching the period alone: ${fmt.format(tclean.hit1)}.`],
-    [`${clean.mean_candidate_stars}<small> vs ${tclean.mean_candidate_stars}</small>`, "stars left to inspect per signal, against matching the period alone."],
+    [`18<small> vs 8 of 20</small>`, `held-out signals where a Claude agent named the published source with Phantom's tools, against web search. ${clean.mean_candidate_stars} vs ${tclean.mean_candidate_stars} stars left to inspect per signal.`],
     [`${det.b}<small> of ${fmt.format(det.n)}</small>`, `detector and optics cases a sky-cone search finds. Phantom names ${fmt.format(det.h)}.`],
     [`${conf.flagged}<small> of ${fmt.format(conf.n)}</small>`, "confirmed planets flagged as contaminated (NASA Exoplanet Archive)."],
   ];

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-type="software" data-radius="sharp">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phantom: check every claim yourself</title>
+<meta name="description" content="Three live checks with the result to expect, one command that re-runs every number, and an agent test registered before it ran.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="theme-color" content="#08090b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Phantom: check every claim yourself">
+<meta property="og:description" content="A graph of the Kepler telescope names the star whose light made a planet-like dip, and the route it took.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2308090b'/%3E%3Ccircle cx='10' cy='13' r='6' fill='none' stroke='%23eef0ea' stroke-width='2.2'/%3E%3Ccircle cx='18' cy='6.5' r='2.6' fill='%23c8f031'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script>(function(){try{var q=new URLSearchParams(location.search).get("theme");var t=(q==="light"||q==="dark")?q:localStorage.getItem("phantom-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}catch(e){}})()</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="mark" href="index.html" aria-label="Phantom home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="13" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="18.5" cy="5.5" r="3" fill="var(--accent-ink)"/></svg>
+      Phantom
+    </a>
+    <ul id="menu">
+      <li><a href="index.html#routes">How it works</a></li>
+      <li><a href="index.html#tess">TESS leads</a></li>
+      <li><a href="case.html">KOI-3132.01</a></li>
+      <li><a href="method.html">Method</a></li>
+      <li><a href="verify.html" aria-current="page">Verify</a></li>
+      <li><a href="https://github.com/sankalp2515/phantom">GitHub</a></li>
+      <li class="m-only"><a href="app.html">Open the app</a></li>
+    </ul>
+    <div class="tools">
+      <a class="btn primary nav-cta" href="app.html">Open the app</a>
+      <button class="theme" type="button" aria-label="Switch theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+      </button>
+      <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menu"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-head" aria-labelledby="h1">
+    <div class="wrap" data-enter>
+      <h1 id="h1">Check every claim yourself.</h1>
+      <p class="lede">Three live checks with the result to expect, one command that re-runs every number on your own machine, and an agent test registered before it ran.</p>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="try-h">
+    <div class="wrap">
+      <h2 id="try-h">Three live checks.</h2>
+      <div class="scroll-x"><table class="data-table text">
+        <thead><tr><th>Check</th><th>Expected result</th><th>First visit</th></tr></thead>
+        <tbody>
+          <tr><td><a href="app.html?ex=column">002711606-01, a dip from 1,990″ away</a></td><td><b>Contamination suspected.</b> KIC 3339563 shares a CCD column with the target in 4 of 4 seasons. The graph walk draws the <code>IMAGED_ON</code> lanes and the <code>NEXT</code> chain Relate walked. Under it: the retrospective benchmark and the Cypher.</td><td>about 11 s, once</td></tr>
+          <tr><td><a href="app.html?ex=toi3063">TOI-3063.01, an open TESS candidate</a></td><td><b>Contamination suspected</b> (a lead). A Gaia DR3 eclipsing binary 4.5″ away, on the same clock and deep enough. Links to the ExoFOP and Gaia records, the next transit times, and the TESS light-curve check (alternate dips 7.3 vs 5.4 ppt).</td><td>about 3 s</td></tr>
+          <tr><td><a href="app.html?ex=koi3132">KOI-3132.01, still a NASA planet candidate</a></td><td><b>Contamination suspected</b> from KIC 9541127, 132″ away. The evidence report shows which check is done (the archival light curves) and which is open (the difference image).</td><td>instant after the first</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="cmd-h">
+    <div class="wrap two" style="align-items:start">
+      <div>
+        <h2 id="cmd-h">Re-run the numbers.</h2>
+        <div class="prose"><p><code>phantom verify</code> re-runs the headline answers, the epoch regression, the six TESS leads with their half-period controls, and the store checksums against your clone: 22 checks in a few seconds. The full evaluations are <code>phantom eval</code> (about 10 minutes) and <code>python -m phantom.tess_eval</code>.</p></div>
+      </div>
+      <div class="panel code"><div class="bar-top"><span>From a clone (Python 3.10+, no key)</span><button class="copy" type="button" data-copy="#cmds">Copy</button></div><pre id="cmds">git clone https://github.com/sankalp2515/phantom
+cd phantom
+python -m pip install -e ".[mcp]"
+phantom verify
+phantom vet --signal 002711606-01
+phantom tess --toi 3063.01</pre></div>
+    </div>
+  </section>
+
+  <section class="doc-section" aria-labelledby="ab-h">
+    <div class="wrap">
+      <h2 id="ab-h">The agent test, registered first.</h2>
+      <div class="prose" style="margin-bottom:28px"><p>20 held-out Kepler signals whose source DR25 traced, none shown on this site. The same Claude agent and question each time; one arm has only Phantom's MCP tools, the other only web search and fetch. The <a href="https://github.com/sankalp2515/phantom/blob/main/eval/agent_ab/PREREG.md">pre-registration</a> was committed before any scored run.</p></div>
+      <div class="scroll-x"><table class="data-table"><thead><tr><th>Agent with</th><th>Right source</th><th>Sky</th><th>CCD column</th><th>Cross-talk</th><th>Wrong star named</th><th>Median time</th><th>Cost</th></tr></thead><tbody><tr><td>Phantom's MCP tools only</td><td><b>18/20</b></td><td>9/10</td><td>8/8</td><td>1/2</td><td>1</td><td>8.9 s</td><td>$0.42</td></tr><tr><td>Web search and fetch only</td><td><b>8/20</b></td><td>5/10</td><td>3/8</td><td>0/2</td><td>5</td><td>46.2 s</td><td>$1.80</td></tr></tbody></table></div>
+      <p class="fine">Of the three predictions registered, two held and one did not: the web agent found 3 of the 10 column and cross-talk sources, by reading the 2014 paper that introduced the method and the Kepler eclipsing-binary catalogue. Both of the graph agent's misses were the agent's: Phantom ranked the right star first in all 20. The answer key comes from the method Phantom re-implements, so this measures what the graph gives an agent, not accuracy on new candidates. <a href="https://github.com/sankalp2515/phantom/blob/main/eval/agent_ab/RESULTS.md">Results and transcripts</a>.</p>
+    </div>
+  </section>
+</main>
+<div class="wrap"><footer class="foot">
+        <span>Data: Kepler DR25, NASA Exoplanet Archive. Method: Coughlin et al. 2014; Thompson et al. 2018. Built on Relate by Neo4j.</span>
+        <nav aria-label="Footer"><a href="app.html">Open the app</a><a href="case.html">KOI-3132.01</a><a href="method.html">Method</a><a href="verify.html">Verify</a><a href="https://github.com/sankalp2515/phantom">GitHub</a></nav>
+      </footer></div>
+<script type="module" src="js/site.js"></script>
+</body>
+</html>
